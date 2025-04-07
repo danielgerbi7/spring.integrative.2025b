@@ -1,7 +1,11 @@
 package app.admin.logic;
 
 import app.admin.interfaces.AdminLogic;
+import app.commands.boundaries.CommandBoundary;
+import app.commands.entities.CommandEntity;
 import app.commands.interfaces.CommandCrud;
+import app.messages.boundaries.MessageBoundary;
+import app.messages.entities.MessageEntity;
 import app.objects.boundaries.ObjectBoundary;
 import app.objects.entities.ObjectEntity;
 import app.objects.interfaces.ObjectCrud;
@@ -26,4 +30,27 @@ public class AdminLogicImpl implements AdminLogic {
     public void deleteAllObjects() {
         objectCrud.deleteAll();
     }
+
+    public void deleteAllCommands() {
+        commandCrud.deleteAll();
+    }
+
+    public List<CommandBoundary> getAll() {
+        Iterable<CommandEntity> it = commandCrud.findAll();
+
+        List<CommandBoundary> rv = new ArrayList<>();
+        for (CommandEntity ent : it) {
+            rv.add(new CommandBoundary(ent));
+        }
+        return rv;
+    }
+
 }
+
+
+
+
+
+
+
+

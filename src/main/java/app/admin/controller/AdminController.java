@@ -37,7 +37,7 @@ public class AdminController {
             path = {"/commands"}
     )
     public void deleteAllCommands(){
-        //TODO delete all commands
+        adminLogic.deleteAllCommands();
     }
 
     @GetMapping(
@@ -53,7 +53,7 @@ public class AdminController {
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
     public CommandBoundary[] exportAllCommandsHistory() {
-        return new CommandBoundary[0];
+        return this.adminLogic.getAll().toArray(new CommandBoundary[0]);
     }
 
 }
