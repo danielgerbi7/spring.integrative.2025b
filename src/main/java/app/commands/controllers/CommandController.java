@@ -1,4 +1,4 @@
-package app.objects.controllers;
+package app.commands.controllers;
 
 import app.commands.boundaries.CommandBoundary;
 import org.springframework.beans.factory.annotation.Value;
