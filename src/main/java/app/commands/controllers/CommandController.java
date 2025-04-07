@@ -22,7 +22,8 @@ public class CommandController {
         produces = {MediaType.APPLICATION_JSON_VALUE})
     public Object[] invokeACommand(@RequestBody CommandBoundary command) {
         System.err.println("*** invokeACommand: " + command);
-        // stub invoker
+
+        // TODO stub invoker add logic
         command.getId().setSystemID(systemID);
         command.getTargetObject().setSystemID(systemID);
         command.getInvokedBy().setSystemID(systemID);
