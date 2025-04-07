@@ -1,6 +1,7 @@
 package app.objects.boundaries;
 
 import app.commands.entities.UserId;
+import app.objects.entities.ObjectEntity;
 import app.objects.entities.ObjectId;
 import app.objects.entities.ObjectStatus;
 import app.objects.entities.ObjectType;
@@ -19,6 +20,29 @@ public class ObjectBoundary {
     private Map<String, Object> objectDetails;
 
     public ObjectBoundary() {
+    }
+
+    public ObjectBoundary(ObjectEntity entity){
+
+        if (entity.getId() != null) {
+            this.id = entity.getId();
+        }else {
+            this.id = new ObjectId(null);
+        }
+
+        this.type = entity.getType();
+        this.alias = entity.getAlias();
+        this.status = entity.getStatus();
+        this.active = entity.getActive();
+        this.creationTimestamp = entity.getCreationTimestamp();
+
+        if (entity.getCreatedBy() != null) {
+            this.createdBy = entity.getCreatedBy();
+        }else{
+            this.createdBy = new UserId(null);
+        }
+
+        this.objectDetails = entity.getObjectDetails();
     }
 
     public ObjectBoundary(String alias, ObjectType type) {
@@ -88,6 +112,31 @@ public class ObjectBoundary {
 
     public void setObjectDetails(Map<String, Object> objectDetails) {
         this.objectDetails = objectDetails;
+    }
+
+    public ObjectEntity toEntity(){
+        ObjectEntity entity = new ObjectEntity();
+
+        if (this.getId() != null) {
+            entity.setId(this.getId());
+        } else {
+            entity.setId(new ObjectId(null));
+        }
+
+        entity.setType(this.type);
+        entity.setAlias(this.alias);
+        entity.setStatus(this.status);
+        entity.setActive(this.active);
+        entity.setCreationTimestamp(this.creationTimestamp);
+
+        if (this.createdBy != null) {
+            entity.setCreatedBy(this.getCreatedBy());
+        }else{
+            entity.setCreatedBy(new UserId(null));
+        }
+
+        entity.setObjectDetails(this.objectDetails);
+        return entity;
     }
 
     @Override

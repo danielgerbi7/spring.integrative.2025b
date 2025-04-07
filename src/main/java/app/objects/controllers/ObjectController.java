@@ -2,6 +2,7 @@ package app.objects.controllers;
 
 import app.objects.boundaries.ObjectBoundary;
 import app.objects.entities.ObjectType;
+import app.objects.interfaces.ObjectLogic;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -11,19 +12,20 @@ import java.util.Date;
 @RestController
 @RequestMapping(path = {"/ambient-intelligence/objects"})
 public class ObjectController {
+    private ObjectLogic objectLogic;
 
     @Value("${spring.application.name}")
     private String systemID;
+
+    public ObjectController(ObjectLogic objectLogic) {
+        this.objectLogic = objectLogic;
+    }
 
     @PostMapping(
             consumes = {MediaType.APPLICATION_JSON_VALUE},
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public ObjectBoundary createObject(@RequestBody ObjectBoundary obj) {
-        //TODO create an object
-        obj.setCreationTimestamp(new Date());
-        obj.getId().setSystemID(systemID);
-        obj.getCreatedBy().setSystemID(systemID);
-        return obj;
+        return objectLogic.createObject(obj);
     }
 
     @PutMapping(path = "/{systemID}/{objectId}",
