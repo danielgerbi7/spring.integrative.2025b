@@ -3,9 +3,6 @@ package app.commands.boundaries;
 import app.commands.entities.CommandEntity;
 import app.commands.entities.CommandId;
 import app.commands.entities.UserId;
-import app.messages.boundaries.NameBoundary;
-import app.messages.entities.MessageEntity;
-import app.messages.entities.NameEntity;
 import app.objects.entities.ObjectId;
 
 import java.util.Date;

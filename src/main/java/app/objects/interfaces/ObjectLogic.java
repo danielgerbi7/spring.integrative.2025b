@@ -1,9 +1,6 @@
 package app.objects.interfaces;
 
-import app.commands.boundaries.CommandBoundary;
 import app.objects.boundaries.ObjectBoundary;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
 
