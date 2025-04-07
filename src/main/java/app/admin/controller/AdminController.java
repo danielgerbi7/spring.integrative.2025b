@@ -1,5 +1,6 @@
 package app.admin.controller;
 
+import app.admin.interfaces.AdminLogic;
 import app.commands.boundaries.CommandBoundary;
 import app.users.boundaries.UserBoundary;
 import org.springframework.http.MediaType;
@@ -12,6 +13,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(path = {"/ambient-intelligence/admin"})
 public class AdminController {
 
+    public AdminLogic adminLogic;
+
+    public AdminController(AdminLogic adminLogic) {
+        this.adminLogic = adminLogic;
+    }
+
     @DeleteMapping(
             path = {"/users"}
     )
@@ -23,7 +30,7 @@ public class AdminController {
             path = {"/objects"}
     )
     public void deleteAllObject(){
-        //TODO delete all objects
+        adminLogic.deleteAllObjects();
     }
 
     @DeleteMapping(
