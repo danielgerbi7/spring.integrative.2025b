@@ -1,19 +1,21 @@
 package app.objects.boundaries;
 
+import app.objects.entities.MessageEntity;
 import app.objects.entities.MessageType;
-
-import java.util.Collections;
+import app.objects.entities.NameEntity;
 import java.util.Date;
 import java.util.Map;
 
 /*
 {
+  "messageId":"1",
   "message":"hello",
   "name":{
     "first":"Jane",
     "last":"Smith"
   },
   "created":"2025-03-30T15:42:50.123+02:00",
+  "type":"STANDARD",
   "details":{}  
 }
  */
@@ -29,16 +31,32 @@ public class MessageBoundary {
 	}
 
 	public MessageBoundary(String message) {
-		this(message, new NameBoundary("Jane", "Doe"));
-		this.messageId = null;
-		this.created = new Date();
-		this.type = MessageType.STANDARD;
-		this.details = Collections.singletonMap("important", false);
+		this.message = message;
 	}
 
-	public MessageBoundary(String message, NameBoundary name) {
-		this.message = message;
-		this.name = name;
+	public MessageBoundary(MessageEntity entity){
+		if (entity.getMessageId() != null) {
+			this.messageId = entity.getMessageId().toString();
+		}
+		else {
+			this.messageId = null;
+		}
+
+		this.message = entity.getMessage();
+
+		if (entity.getName() != null) {
+			this.name = new NameBoundary(
+					entity.getName().getFirst(),
+					entity.getName().getLast()
+			);
+		}
+		else {
+			this.name = new NameBoundary(null, null);
+		}
+
+		this.created = entity.getCreated();
+		this.type = entity.getType();
+		this.details = entity.getDetails();
 	}
 
 	public String getMessageId() {
@@ -87,6 +105,28 @@ public class MessageBoundary {
 
 	public void setDetails(Map<String, Object> details) {
 		this.details = details;
+	}
+
+	public MessageEntity toEntity() {
+		MessageEntity rv = new MessageEntity();
+		rv.setMessageId(
+				Long.parseLong(this.getMessageId())
+		);
+		rv.setMessage(this.getMessage());
+
+		if (this.getName() != null) {
+			rv.setName(new NameEntity(
+					this.getName().getFirst(),
+					this.getName().getLast()
+			));
+		}
+		else {
+			rv.setName(new NameEntity(null, null));
+		}
+		rv.setCreated(this.getCreated());
+		rv.setType(this.getType());
+		rv.setDetails(this.getDetails());
+		return rv;
 	}
 
 	@Override
