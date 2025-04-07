@@ -1,4 +1,4 @@
-package app.interfaces;
+package app.messages.interfaces;
 
 import app.messages.entities.MessageEntity;
 import org.springframework.data.repository.CrudRepository;

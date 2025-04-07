@@ -1,7 +1,7 @@
 package app.messages.logic;
 
-import app.interfaces.MessageCrud;
-import app.interfaces.MessageLogic;
+import app.messages.interfaces.MessageCrud;
+import app.messages.interfaces.MessageLogic;
 import app.messages.boundaries.MessageBoundary;
 import app.messages.entities.MessageEntity;
 import app.messages.entities.NameEntity;
