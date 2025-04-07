@@ -2,6 +2,8 @@ package app.commands.entities;
 
 import org.springframework.beans.factory.annotation.Value;
 
+import java.util.Objects;
+
 public class CommandId {
     private String commandId;
 
@@ -34,5 +36,17 @@ public class CommandId {
                 "CommandId='" + commandId +
                 ", systemID='" + systemID +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CommandId other)) return false;
+        return Objects.equals(commandId, other.commandId) && Objects.equals(systemID, other.systemID);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(commandId, systemID);
     }
 }

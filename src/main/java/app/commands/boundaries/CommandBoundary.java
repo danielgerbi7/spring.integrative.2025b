@@ -29,18 +29,14 @@ public class CommandBoundary {
         this.commandAttributes = entity.getCommandAttributes();
 
         if (entity.getId() != null) {
-            this.id = new CommandId(
-                    entity.getId().getCommandId()
-            );
+            this.id = entity.getId();
         }
         else {
             this.id = new CommandId(null);
         }
 
         if (entity.getInvokedBy() != null) {
-            this.invokedBy = new UserId(
-                    entity.getInvokedBy().getEmail()
-            );
+            this.invokedBy = entity.getInvokedBy();
         }
         else {
             this.invokedBy = new UserId(null);
@@ -103,18 +99,14 @@ public class CommandBoundary {
         rv.setCommandAttributes(this.getCommandAttributes());
 
         if (this.getId() != null) {
-            rv.setId(new CommandId(
-                    this.getId().getCommandId()
-            ));
+            rv.setId(this.getId());
         }
         else {
             rv.setId(new CommandId(null));
         }
 
         if (this.getInvokedBy() != null) {
-            rv.setInvokedBy(new UserId(
-                    this.getInvokedBy().getEmail()
-            ));
+            rv.setInvokedBy(this.getInvokedBy());
         }
         else {
             rv.setInvokedBy(new UserId(null));

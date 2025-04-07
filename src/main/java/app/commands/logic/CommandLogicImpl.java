@@ -38,9 +38,6 @@ public class CommandLogicImpl implements CommandLogic {
 
         //TODO execute command
         CommandBoundary rv = new CommandBoundary(entity);
-        rv.getId().setSystemID(systemID);
-        rv.getTargetObject().setSystemID(systemID);
-        rv.getInvokedBy().setSystemID(systemID);
         return List.of(rv);
     }
 }
