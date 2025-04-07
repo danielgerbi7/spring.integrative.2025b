@@ -1,7 +1,7 @@
-package app.objects.controllers;
+package app.messages.controllers;
 
 import app.interfaces.MessageLogic;
-import app.objects.boundaries.MessageBoundary;
+import app.messages.boundaries.MessageBoundary;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 

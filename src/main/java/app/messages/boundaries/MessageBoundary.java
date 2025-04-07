@@ -1,8 +1,8 @@
-package app.objects.boundaries;
+package app.messages.boundaries;
 
-import app.objects.entities.MessageEntity;
-import app.objects.entities.MessageType;
-import app.objects.entities.NameEntity;
+import app.messages.entities.MessageEntity;
+import app.messages.entities.MessageType;
+import app.messages.entities.NameEntity;
 import java.util.Date;
 import java.util.Map;
 

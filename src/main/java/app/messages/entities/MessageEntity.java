@@ -1,4 +1,4 @@
-package app.objects.entities;
+package app.messages.entities;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.keyvalue.annotation.KeySpace;

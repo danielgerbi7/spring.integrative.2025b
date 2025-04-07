@@ -1,10 +1,10 @@
-package app.logic;
+package app.messages.logic;
 
 import app.interfaces.MessageCrud;
 import app.interfaces.MessageLogic;
-import app.objects.boundaries.MessageBoundary;
-import app.objects.entities.MessageEntity;
-import app.objects.entities.NameEntity;
+import app.messages.boundaries.MessageBoundary;
+import app.messages.entities.MessageEntity;
+import app.messages.entities.NameEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

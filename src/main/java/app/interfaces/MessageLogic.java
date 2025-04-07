@@ -1,6 +1,6 @@
 package app.interfaces;
 
-import app.objects.boundaries.MessageBoundary;
+import app.messages.boundaries.MessageBoundary;
 
 import java.util.List;
 import java.util.Optional;

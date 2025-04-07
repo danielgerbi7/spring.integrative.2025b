@@ -1,4 +1,4 @@
-package app.objects.entities;
+package app.messages.entities;
 
 public class NameEntity {
     private String first;
