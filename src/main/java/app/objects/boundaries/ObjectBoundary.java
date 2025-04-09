@@ -1,10 +1,11 @@
 package app.objects.boundaries;
 
-import app.commands.entities.UserId;
+
 import app.objects.entities.ObjectEntity;
 import app.objects.entities.ObjectId;
 import app.objects.entities.ObjectStatus;
 import app.objects.entities.ObjectType;
+import app.users.entities.UserId;
 
 import java.util.Date;
 import java.util.Map;

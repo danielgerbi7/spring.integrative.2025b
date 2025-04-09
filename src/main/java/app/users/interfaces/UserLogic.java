@@ -1,6 +1,6 @@
-package app.objects.interfaces;
+package app.users.interfaces;
 
-import app.objects.boundaries.UserBoundary;
+import app.users.boundaries.UserBoundary;
 
 public interface UserLogic {
     void updateObject(String systemID, String userEmail, UserBoundary forUpdate);

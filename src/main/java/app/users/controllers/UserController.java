@@ -1,8 +1,9 @@
-package app.objects.controllers;
+package app.users.controllers;
 
-import app.objects.interfaces.UserLogic;
-import app.objects.boundaries.UserBoundary;
-import app.objects.entities.UserID;
+
+import app.users.entities.UserId;
+import app.users.interfaces.UserLogic;
+import app.users.boundaries.UserBoundary;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +26,7 @@ public class UserController {
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public UserBoundary createNewUser(@RequestBody UserBoundary user) {
         System.err.println("*** " + user);
-        user.setUserID(new UserID(user.getUserID().getEmail()));
+        user.setUserID(new UserId(user.getUserID().getEmail()));
         user.setRole(user.getRole());
         user.setAvatar(user.getAvatar());
         user.setUsername(user.getUsername());

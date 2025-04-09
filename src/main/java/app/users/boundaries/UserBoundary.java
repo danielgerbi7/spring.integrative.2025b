@@ -1,11 +1,11 @@
-package app.objects.boundaries;
+package app.users.boundaries;
 
-import app.objects.entities.RoleType;
-import app.objects.entities.UserEntity;
-import app.objects.entities.UserID;
+import app.users.entities.RoleType;
+import app.users.entities.UserEntity;
+import app.users.entities.UserId;
 
 public class UserBoundary {
-    private UserID userID;
+    private UserId userID;
     private String username;
     private String avatar;
     private RoleType role;
@@ -18,7 +18,7 @@ public class UserBoundary {
         if (entity.getUserID() != null) {
             this.userID = entity.getUserID();
         }else {
-            this.userID = new UserID(null);
+            this.userID = new UserId(null);
         }
 
         this.role = entity.getRole();
@@ -28,7 +28,7 @@ public class UserBoundary {
     }
 
     public UserBoundary(String email, String username, String avatar, RoleType role) {
-        this.userID = new UserID(email);
+        this.userID = new UserId(email);
         this.username = username;
         this.avatar = avatar;
         this.role = role;
@@ -61,11 +61,11 @@ public class UserBoundary {
         this.username = username;
     }
 
-    public UserID getUserID() {
+    public UserId getUserID() {
         return userID;
     }
 
-    public void setUserID(UserID userID) {
+    public void setUserID(UserId userID) {
         this.userID = userID;
     }
 
@@ -75,7 +75,7 @@ public class UserBoundary {
         if (this.getUserID() != null) {
             entity.setUserID(this.getUserID());
         } else {
-            entity.setUserID(new UserID(null));
+            entity.setUserID(new UserId(null));
         }
 
         entity.setRole(this.role);

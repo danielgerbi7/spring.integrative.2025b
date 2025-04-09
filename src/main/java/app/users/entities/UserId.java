@@ -1,20 +1,18 @@
-package app.objects.entities;
+package app.users.entities;
 
 import org.springframework.beans.factory.annotation.Value;
 
-import java.util.Objects;
-
-public class UserID {
+public class UserId {
     private String email;
 
     @Value("${spring.application.name}")
     private String systemID;
 
-    public UserID(String email) {
+    public UserId(String email) {
         this.email = email;
     }
 
-    public UserID(String email, String systemID) {
+    public UserId(String email, String systemID) {
         this.email = email;
         this.systemID = systemID;
     }
@@ -35,7 +33,11 @@ public class UserID {
         this.systemID = systemID;
     }
 
+    @Override
     public String toString() {
-        return "{email=" + email + ", systemID=" + systemID + "}";
+        return "{" +
+                "email='" + email +
+                ", systemID='" + systemID +
+                '}';
     }
 }

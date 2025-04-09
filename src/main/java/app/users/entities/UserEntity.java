@@ -1,7 +1,7 @@
-package app.objects.entities;
+package app.users.entities;
 
 public class UserEntity {
-    private UserID userID;
+    private UserId userID;
     private String username;
     private String avatar;
     private RoleType role;
@@ -9,11 +9,11 @@ public class UserEntity {
     public UserEntity() {
     }
 
-    public UserID getUserID() {
+    public UserId getUserID() {
         return userID;
     }
 
-    public void setUserID(UserID userID) {
+    public void setUserID(UserId userID) {
         this.userID = userID;
     }
 

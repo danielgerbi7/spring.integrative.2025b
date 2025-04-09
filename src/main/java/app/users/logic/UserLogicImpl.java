@@ -1,10 +1,10 @@
-package app.objects.Logic;
+package app.users.logic;
 
-import app.objects.boundaries.UserBoundary;
-import app.objects.entities.UserEntity;
-import app.objects.entities.UserID;
-import app.objects.interfaces.UserCrud;
-import app.objects.interfaces.UserLogic;
+import app.users.boundaries.UserBoundary;
+import app.users.entities.UserEntity;
+import app.users.entities.UserId;
+import app.users.interfaces.UserCrud;
+import app.users.interfaces.UserLogic;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +35,7 @@ public class UserLogicImpl implements UserLogic {
 
     @Override
     public void updateObject(String systemID, String userEmail, UserBoundary forUpdate) {
-        UserEntity exiting = userCrud.findById(new UserID(userEmail, systemID))
+        UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID))
                 .orElseThrow(() ->
                         new RuntimeException("No user to update with the email: " + userEmail + ", " + systemID));
 
@@ -60,7 +60,7 @@ public class UserLogicImpl implements UserLogic {
 
     @Override
     public UserBoundary getUser(String systemId, String userEmail) {
-        UserEntity entity = userCrud.findById(new UserID(userEmail, systemID))
+        UserEntity entity = userCrud.findById(new UserId(userEmail, systemID))
                 .orElseThrow(() -> new RuntimeException("Could not find object by email: " + userEmail));
 
         return new UserBoundary(entity);
