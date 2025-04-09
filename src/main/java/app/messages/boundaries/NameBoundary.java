@@ -1,4 +1,4 @@
-package app.objects.boundaries;
+package app.messages.boundaries;
 
 public class NameBoundary {
 	private String first;

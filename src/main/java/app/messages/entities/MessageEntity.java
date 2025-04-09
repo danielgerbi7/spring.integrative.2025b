@@ -1,51 +1,33 @@
-package app.objects.boundaries;
+package app.messages.entities;
 
-import app.objects.entities.MessageType;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.keyvalue.annotation.KeySpace;
 
-import java.util.Collections;
 import java.util.Date;
 import java.util.Map;
 
-/*
-{
-  "message":"hello",
-  "name":{
-    "first":"Jane",
-    "last":"Smith"
-  },
-  "created":"2025-03-30T15:42:50.123+02:00",
-  "details":{}  
-}
- */
-public class MessageBoundary {
-	private String messageId;
+@KeySpace("messages")
+public class MessageEntity {
+
+	@Id private Long messageId;
 	private String message;
-	private NameBoundary name;
+	private NameEntity name;
 	private Date created;
 	private MessageType type;
 	private Map<String, Object> details;
 
-	public MessageBoundary() {
+	public MessageEntity() {
 	}
 
-	public MessageBoundary(String message) {
-		this(message, new NameBoundary("Jane", "Doe"));
-		this.messageId = null;
-		this.created = new Date();
-		this.type = MessageType.STANDARD;
-		this.details = Collections.singletonMap("important", false);
-	}
-
-	public MessageBoundary(String message, NameBoundary name) {
+	public MessageEntity(String message) {
 		this.message = message;
-		this.name = name;
 	}
 
-	public String getMessageId() {
+	public Long getMessageId() {
 		return messageId;
 	}
 	
-	public void setMessageId(String messageId) {
+	public void setMessageId(Long messageId) {
 		this.messageId = messageId;
 	}
 		
@@ -57,11 +39,11 @@ public class MessageBoundary {
 		this.message = message;
 	}
 
-	public NameBoundary getName() {
+	public NameEntity getName() {
 		return name;
 	}
 
-	public void setName(NameBoundary name) {
+	public void setName(NameEntity name) {
 		this.name = name;
 	}
 
