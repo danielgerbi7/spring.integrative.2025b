@@ -1,7 +1,11 @@
 package app.users.entities;
 
+import org.springframework.data.annotation.Id;
+import org.springframework.data.keyvalue.annotation.KeySpace;
+
+@KeySpace("users")
 public class UserEntity {
-    private UserId userID;
+    @Id private UserId userId;
     private String username;
     private String avatar;
     private RoleType role;
@@ -9,12 +13,12 @@ public class UserEntity {
     public UserEntity() {
     }
 
-    public UserId getUserID() {
-        return userID;
+    public UserId getUserId() {
+        return userId;
     }
 
-    public void setUserID(UserId userID) {
-        this.userID = userID;
+    public void setUserId(UserId userId) {
+        this.userId = userId;
     }
 
     public String getUsername() {
@@ -42,6 +46,6 @@ public class UserEntity {
     }
 
     public String toString() {
-        return "{userID=" + userID.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
+        return "{userID=" + userId.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
     }
 }

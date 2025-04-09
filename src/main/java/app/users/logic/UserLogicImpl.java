@@ -23,10 +23,11 @@ public class UserLogicImpl implements UserLogic {
         this.idGenerator = new AtomicLong(1L);
     }
 
+    @Override
     public UserBoundary createUser(UserBoundary obj) {
 
         UserEntity entity = obj.toEntity();
-        entity.getUserID().setSystemID(systemID);
+        entity.getUserId().setSystemID(systemID);
 
         userCrud.save(entity);
 
@@ -39,7 +40,7 @@ public class UserLogicImpl implements UserLogic {
                 .orElseThrow(() ->
                         new RuntimeException("No user to update with the email: " + userEmail + ", " + systemID));
 
-        if (forUpdate.getUserID() != null) {
+        if (forUpdate.getUserId() != null) {
             //do nothing
         }
 

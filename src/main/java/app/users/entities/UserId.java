@@ -2,11 +2,17 @@ package app.users.entities;
 
 import org.springframework.beans.factory.annotation.Value;
 
+import java.util.Objects;
+
 public class UserId {
     private String email;
 
     @Value("${spring.application.name}")
     private String systemID;
+
+    public UserId(){
+
+    }
 
     public UserId(String email) {
         this.email = email;
@@ -39,5 +45,17 @@ public class UserId {
                 "email='" + email +
                 ", systemID='" + systemID +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof UserId other)) return false;
+        return Objects.equals(email, other.email) && Objects.equals(systemID, other.systemID);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(email, systemID);
     }
 }

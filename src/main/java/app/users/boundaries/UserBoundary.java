@@ -5,7 +5,7 @@ import app.users.entities.UserEntity;
 import app.users.entities.UserId;
 
 public class UserBoundary {
-    private UserId userID;
+    private UserId userId;
     private String username;
     private String avatar;
     private RoleType role;
@@ -15,10 +15,10 @@ public class UserBoundary {
 
     public UserBoundary(UserEntity entity){
 
-        if (entity.getUserID() != null) {
-            this.userID = entity.getUserID();
+        if (entity.getUserId() != null) {
+            this.userId = entity.getUserId();
         }else {
-            this.userID = new UserId(null);
+            this.userId = new UserId(null);
         }
 
         this.role = entity.getRole();
@@ -26,16 +26,6 @@ public class UserBoundary {
         this.avatar = entity.getAvatar();
 
     }
-
-    public UserBoundary(String email, String username, String avatar, RoleType role) {
-        this.userID = new UserId(email);
-        this.username = username;
-        this.avatar = avatar;
-        this.role = role;
-
-    }
-
-
 
     public RoleType getRole() {
         return role;
@@ -61,21 +51,21 @@ public class UserBoundary {
         this.username = username;
     }
 
-    public UserId getUserID() {
-        return userID;
+    public UserId getUserId() {
+        return userId;
     }
 
-    public void setUserID(UserId userID) {
-        this.userID = userID;
+    public void setUserId(UserId userId) {
+        this.userId = userId;
     }
 
     public UserEntity toEntity(){
         UserEntity entity = new UserEntity();
 
-        if (this.getUserID() != null) {
-            entity.setUserID(this.getUserID());
+        if (this.getUserId() != null) {
+            entity.setUserId(this.getUserId());
         } else {
-            entity.setUserID(new UserId(null));
+            entity.setUserId(new UserId(null));
         }
 
         entity.setRole(this.role);
@@ -86,7 +76,7 @@ public class UserBoundary {
     }
 
     public String toString() {
-        return "{userID=" + userID.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
+        return "{userID=" + userId.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
     }
 }
 

@@ -25,12 +25,8 @@ public class UserController {
             consumes = {MediaType.APPLICATION_JSON_VALUE},
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public UserBoundary createNewUser(@RequestBody UserBoundary user) {
-        System.err.println("*** " + user);
-        user.setUserID(new UserId(user.getUserID().getEmail()));
-        user.setRole(user.getRole());
-        user.setAvatar(user.getAvatar());
-        user.setUsername(user.getUsername());
-        return user;
+        System.err.println("*** createNewUser" + user);
+        return userLogic.createUser(user);
     }
 
     @GetMapping(path = "login/{systemID}/{userEmail}",
