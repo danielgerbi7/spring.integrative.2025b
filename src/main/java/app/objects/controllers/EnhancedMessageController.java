@@ -40,6 +40,7 @@ public class EnhancedMessageController {
 		
 		return list.toArray(new MessageBoundary[0]);
 	}
+
 }
 
 
