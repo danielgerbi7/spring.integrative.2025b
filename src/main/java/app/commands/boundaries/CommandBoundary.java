@@ -2,8 +2,8 @@ package app.commands.boundaries;
 
 import app.commands.entities.CommandEntity;
 import app.commands.entities.CommandId;
-import app.commands.entities.UserId;
 import app.objects.entities.ObjectId;
+import app.users.entities.UserId;
 
 import java.util.Date;
 import java.util.Map;

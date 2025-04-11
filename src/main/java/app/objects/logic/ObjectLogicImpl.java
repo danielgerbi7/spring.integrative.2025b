@@ -1,8 +1,10 @@
-package app.objects.logic;
+package app.objects.Logic;
 
 import app.objects.boundaries.ObjectBoundary;
+import app.objects.entities.AbnormalEvent;
 import app.objects.entities.ObjectEntity;
 import app.objects.entities.ObjectId;
+import app.objects.entities.ObjectType;
 import app.objects.interfaces.ObjectCrud;
 import app.objects.interfaces.ObjectLogic;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -34,6 +37,12 @@ public class ObjectLogicImpl implements ObjectLogic {
         entity.getId().setObjectId(String.valueOf(idGenerator.getAndIncrement()));
         entity.getCreatedBy().setSystemID(systemID);
         entity.setCreationTimestamp(new Date());
+
+        //example behavior
+        switch(entity.getType()){
+            case ABNORMAL_EVENT -> entity.setObjectDetails(Map.of(ObjectType.ABNORMAL_EVENT.name(), new AbnormalEvent()));
+            default -> throw new IllegalStateException("Unexpected value: " + entity.getType());
+        }
 
         objectCrud.save(entity);
 
