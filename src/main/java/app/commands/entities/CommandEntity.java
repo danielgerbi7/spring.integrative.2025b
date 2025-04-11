@@ -1,6 +1,7 @@
 package app.commands.entities;
 
 import app.objects.entities.ObjectId;
+import app.users.entities.UserId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.keyvalue.annotation.KeySpace;
 
