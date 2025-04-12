@@ -23,7 +23,7 @@ public class AdminController {
             path = {"/users"}
     )
     public void deleteAllUsers(){
-        //TODO delete all users
+       adminLogic.deleteAllUsers();
     }
 
     @DeleteMapping(
@@ -45,7 +45,7 @@ public class AdminController {
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
     public UserBoundary[] exportAllUsers() {
-        return new UserBoundary[0];
+        return this.adminLogic.getAllUsers().toArray(new UserBoundary[0]);
     }
 
     @GetMapping(
@@ -53,7 +53,7 @@ public class AdminController {
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
     public CommandBoundary[] exportAllCommandsHistory() {
-        return this.adminLogic.getAll().toArray(new CommandBoundary[0]);
+        return this.adminLogic.getAllCommand().toArray(new CommandBoundary[0]);
     }
 
 }
