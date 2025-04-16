@@ -1,4 +1,4 @@
-package app.objects.Logic;
+package app.objects.logic;
 
 import app.objects.boundaries.ObjectBoundary;
 import app.objects.entities.AbnormalEvent;
@@ -7,6 +7,7 @@ import app.objects.entities.ObjectId;
 import app.objects.entities.ObjectType;
 import app.objects.interfaces.ObjectCrud;
 import app.objects.interfaces.ObjectLogic;
+import app.users.logic.UserHelper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -38,7 +39,10 @@ public class ObjectLogicImpl implements ObjectLogic {
         entity.getCreatedBy().setSystemID(systemID);
         entity.setCreationTimestamp(new Date());
 
+        validateObject(entity);
+
         //example behavior
+        //TODO: replace stub with system objects in the next sprint
         switch(entity.getType()){
             case ABNORMAL_EVENT -> entity.setObjectDetails(Map.of(ObjectType.ABNORMAL_EVENT.name(), new AbnormalEvent()));
             default -> throw new IllegalStateException("Unexpected value: " + entity.getType());
@@ -47,6 +51,24 @@ public class ObjectLogicImpl implements ObjectLogic {
         objectCrud.save(entity);
 
         return new ObjectBoundary(entity);
+    }
+
+    private void validateObject(ObjectEntity obj) {
+        if (obj.getType() == null) {
+            throw new RuntimeException("Type must be defined");
+        }
+
+        if (obj.getCreatedBy() == null) {
+            throw new RuntimeException("Object should have a valid creator");
+        }
+
+        if (obj.getStatus() == null) {
+            throw new RuntimeException("Status must be defined");
+        }
+
+        if(!UserHelper.isEmailValid(obj.getCreatedBy())) {
+            throw new RuntimeException("Creator should have a valid email");
+        }
     }
 
     @Override

@@ -36,13 +36,15 @@ public class UserLogicImpl implements UserLogic {
         return new UserBoundary(entity);
     }
 
+
+
     private void validateUser(UserEntity user) {
         if(user.getUserId() == null) {
             throw new RuntimeException("UserId cannot be null");
         }
 
-        if(user.getUserId().getEmail() == null) {
-            throw new RuntimeException("User email cannot be null");
+        if(!UserHelper.isEmailValid(user.getUserId())) {
+            throw new RuntimeException("User should have a valid email");
         }
 
         if(user.getUsername() == null) {
