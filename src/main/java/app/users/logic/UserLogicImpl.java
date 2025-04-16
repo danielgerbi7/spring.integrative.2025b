@@ -29,13 +29,34 @@ public class UserLogicImpl implements UserLogic {
         UserEntity entity = obj.toEntity();
         entity.getUserId().setSystemID(systemID);
 
+        validateUser(entity);
+
         userCrud.save(entity);
 
         return new UserBoundary(entity);
     }
 
+    private void validateUser(UserEntity user) {
+        if(user.getUserId() == null) {
+            throw new RuntimeException("UserId cannot be null");
+        }
+
+        if(user.getUserId().getEmail() == null) {
+            throw new RuntimeException("User email cannot be null");
+        }
+
+        if(user.getUsername() == null) {
+            throw new RuntimeException("Username cannot be null");
+        }
+
+        if(user.getRole() == null) {
+            throw new RuntimeException("User role cannot be null");
+        }
+
+    }
+
     @Override
-    public void updateObject(String systemID, String userEmail, UserBoundary forUpdate) {
+    public void updateUser(String systemID, String userEmail, UserBoundary forUpdate) {
         UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID))
                 .orElseThrow(() ->
                         new RuntimeException("No user to update with the email: " + userEmail + ", " + systemID));

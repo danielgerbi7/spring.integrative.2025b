@@ -1,7 +1,6 @@
 package app.users.controllers;
 
 
-import app.users.entities.UserId;
 import app.users.interfaces.UserLogic;
 import app.users.boundaries.UserBoundary;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,7 +39,7 @@ public class UserController {
             consumes = {MediaType.APPLICATION_JSON_VALUE})
     public void updateObject(@PathVariable("systemID") String systemID, @PathVariable("userEmail") String userEmail, @RequestBody UserBoundary forUpdate) {
         System.err.println("**** updateObject " + systemID + userEmail+ forUpdate);
-        userLogic.updateObject(systemID, userEmail, forUpdate);
+        userLogic.updateUser(systemID, userEmail, forUpdate);
     }
 
 
