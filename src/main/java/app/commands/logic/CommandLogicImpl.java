@@ -4,6 +4,7 @@ import app.commands.boundaries.CommandBoundary;
 import app.commands.entities.CommandEntity;
 import app.commands.interfaces.CommandCrud;
 import app.commands.interfaces.CommandLogic;
+import app.users.logic.UserHelper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -33,11 +34,38 @@ public class CommandLogicImpl implements CommandLogic {
         entity.getTargetObject().setSystemID(systemID);
         entity.getInvokedBy().setSystemID(systemID);
         entity.setInvocationTimestamp(new Date());
+        
+        validateCommand(command);
 
         commandCrud.save(entity);
 
         //TODO execute command
         CommandBoundary rv = new CommandBoundary(entity);
         return List.of(rv);
+    }
+
+    private void validateCommand(CommandBoundary command) {
+
+        if (command.getInvokedBy() == null) {
+            throw new RuntimeException("Invoking user cannot be null");
+        }
+
+        if (command.getCommand() == null) {
+            throw new RuntimeException("Must have a command");
+        }
+
+        if (!UserHelper.isEmailValid(command.getInvokedBy())) {
+            throw new RuntimeException("User should have a valid email");
+        }
+
+        if (command.getTargetObject() == null) {
+            throw new RuntimeException("Target object cannot be null");
+        }
+
+        if (command.getTargetObject().getObjectId() == null) {
+            throw new RuntimeException("Object id cannot be null");
+        }
+
+
     }
 }
