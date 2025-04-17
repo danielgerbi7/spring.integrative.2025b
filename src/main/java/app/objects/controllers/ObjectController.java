@@ -11,9 +11,6 @@ import org.springframework.web.bind.annotation.*;
 public class ObjectController {
     private ObjectLogic objectLogic;
 
-    @Value("${spring.application.name}")
-    private String systemID;
-
     public ObjectController(ObjectLogic objectLogic) {
         this.objectLogic = objectLogic;
     }

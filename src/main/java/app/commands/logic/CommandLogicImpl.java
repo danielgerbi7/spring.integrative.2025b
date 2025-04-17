@@ -1,11 +1,11 @@
 package app.commands.logic;
 
+import app.SystemConfig;
 import app.commands.boundaries.CommandBoundary;
 import app.commands.entities.CommandEntity;
 import app.commands.interfaces.CommandCrud;
 import app.commands.interfaces.CommandLogic;
 import app.users.logic.UserHelper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -16,12 +16,11 @@ import java.util.concurrent.atomic.AtomicLong;
 public class CommandLogicImpl implements CommandLogic {
     private AtomicLong idGenerator;
     private CommandCrud commandCrud;
+    private SystemConfig conf;
 
-    @Value("${spring.application.name}")
-    private String systemID;
-
-    public CommandLogicImpl(CommandCrud commandCrud) {
+    public CommandLogicImpl(CommandCrud commandCrud, SystemConfig conf) {
         this.commandCrud = commandCrud;
+        this.conf = conf;
         this.idGenerator = new AtomicLong(1L);
     }
 
@@ -30,9 +29,9 @@ public class CommandLogicImpl implements CommandLogic {
 
         CommandEntity entity = command.toEntity();
         entity.getId().setCommandId(String.valueOf(idGenerator.getAndIncrement()));
-        entity.getId().setSystemID(systemID);
-        entity.getTargetObject().setSystemID(systemID);
-        entity.getInvokedBy().setSystemID(systemID);
+        entity.getId().setSystemID(conf.getSystemId());
+        entity.getTargetObject().setSystemID(conf.getSystemId());
+        entity.getInvokedBy().setSystemID(conf.getSystemId());
         entity.setInvocationTimestamp(new Date());
         
         validateCommand(command);

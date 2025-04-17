@@ -13,9 +13,6 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private UserLogic userLogic;
 
-    @Value("${spring.application.name}")
-    private String systemID;
-
     public UserController(UserLogic userLogic) {
         this.userLogic = userLogic;
     }

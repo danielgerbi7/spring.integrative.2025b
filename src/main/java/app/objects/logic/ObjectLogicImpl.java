@@ -1,5 +1,6 @@
 package app.objects.logic;
 
+import app.SystemConfig;
 import app.objects.boundaries.ObjectBoundary;
 import app.objects.entities.AbnormalEvent;
 import app.objects.entities.ObjectEntity;
@@ -8,7 +9,6 @@ import app.objects.entities.ObjectType;
 import app.objects.interfaces.ObjectCrud;
 import app.objects.interfaces.ObjectLogic;
 import app.users.logic.UserHelper;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,12 +21,11 @@ import java.util.concurrent.atomic.AtomicLong;
 public class ObjectLogicImpl implements ObjectLogic {
     private AtomicLong idGenerator;
     private ObjectCrud objectCrud;
+    private SystemConfig conf;
 
-    @Value("${spring.application.name}")
-    private String systemID;
-
-    public ObjectLogicImpl(ObjectCrud objectCrud) {
+    public ObjectLogicImpl(ObjectCrud objectCrud, SystemConfig conf) {
         this.objectCrud = objectCrud;
+        this.conf = conf;
         this.idGenerator = new AtomicLong(1L);
     }
 
@@ -34,9 +33,9 @@ public class ObjectLogicImpl implements ObjectLogic {
     public ObjectBoundary createObject(ObjectBoundary obj) {
 
         ObjectEntity entity = obj.toEntity();
-        entity.getId().setSystemID(systemID);
+        entity.getId().setSystemID(conf.getSystemId());
         entity.getId().setObjectId(String.valueOf(idGenerator.getAndIncrement()));
-        entity.getCreatedBy().setSystemID(systemID);
+        entity.getCreatedBy().setSystemID(conf.getSystemId());
         entity.setCreationTimestamp(new Date());
 
         validateObject(entity);
