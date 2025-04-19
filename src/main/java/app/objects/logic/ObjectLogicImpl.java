@@ -40,7 +40,6 @@ public class ObjectLogicImpl implements ObjectLogic {
 
         validateObject(entity);
 
-        //example behavior
         //TODO: replace stub with system objects in the next sprint
         switch(entity.getType()){
             case ABNORMAL_EVENT -> entity.setObjectDetails(Map.of(ObjectType.ABNORMAL_EVENT.name(), new AbnormalEvent()));
