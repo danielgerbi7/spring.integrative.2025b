@@ -2,7 +2,6 @@ package app.objects.controllers;
 
 import app.objects.boundaries.ObjectBoundary;
 import app.objects.interfaces.ObjectLogic;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 

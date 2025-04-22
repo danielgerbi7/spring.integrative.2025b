@@ -1,33 +1,35 @@
 package app.messages.entities;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.keyvalue.annotation.KeySpace;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.util.Date;
 import java.util.Map;
 
-@KeySpace("messages")
+@Entity
+@Table(name = "MESSAGES")
 public class MessageEntity {
-
-	@Id private Long messageId;
+	@Id private String messageId;
 	private String message;
-	private NameEntity name;
-	private Date created;
-	private MessageType type;
-	private Map<String, Object> details;
+	@Transient private NameEntity name;
+	@Transient private Date created;
+	@Transient private MessageType type;
+	@Transient private Map<String, Object> details;
 
 	public MessageEntity() {
 	}
 
 	public MessageEntity(String message) {
-		this.message = message;
+		this.message = message; 
 	}
 
-	public Long getMessageId() {
+	public String getMessageId() {
 		return messageId;
 	}
 	
-	public void setMessageId(Long messageId) {
+	public void setMessageId(String messageId) {
 		this.messageId = messageId;
 	}
 		

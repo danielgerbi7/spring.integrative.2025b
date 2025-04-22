@@ -18,8 +18,8 @@ public class CommandLogicImpl implements CommandLogic {
     private CommandCrud commandCrud;
     private SystemConfig conf;
 
-    public CommandLogicImpl(CommandCrud commandCrud, SystemConfig conf) {
-        this.commandCrud = commandCrud;
+    public CommandLogicImpl(/*CommandCrud commandCrud,*/ SystemConfig conf) {
+        //this.commandCrud = commandCrud;
         this.conf = conf;
         this.idGenerator = new AtomicLong(1L);
     }
