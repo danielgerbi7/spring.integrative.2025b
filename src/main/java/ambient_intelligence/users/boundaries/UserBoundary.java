@@ -1,7 +1,7 @@
 package ambient_intelligence.users.boundaries;
 
+import ambient_intelligence.data.RoleType;
 import ambient_intelligence.data.UserEntity;
-import ambient_intelligence.users.entities.RoleType;
 import ambient_intelligence.users.entities.UserId;
 
 public class UserBoundary {

@@ -43,10 +43,10 @@ public class ObjectLogicImpl implements ObjectService {
         //TODO: replace stub with system objects in the next sprint
         switch(entity.getType()){
             case ABNORMAL_EVENT -> entity.setObjectDetails(Map.of(ObjectType.ABNORMAL_EVENT.name(), new AbnormalEvent()));
-            default -> throw new IllegalStateException("Unexpected value: " + entity.getType());
+            //default -> throw new IllegalStateException("Unexpected value: " + entity.getType());
         }
 
-        objectCrud.save(entity);
+        //objectCrud.save(entity);
 
         return new ObjectBoundary(entity);
     }
@@ -108,7 +108,7 @@ public class ObjectLogicImpl implements ObjectService {
             exiting.setObjectDetails(forUpdate.getObjectDetails());
         }
 
-        objectCrud.save(exiting);
+        //objectCrud.save(exiting);
     }
 
     @Override

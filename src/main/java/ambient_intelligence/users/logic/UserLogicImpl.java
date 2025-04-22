@@ -30,7 +30,7 @@ public class UserLogicImpl implements UserService {
 
         validateUser(entity);
 
-        userCrud.save(entity);
+        //userCrud.save(entity);
 
         return new UserBoundary(entity);
     }
@@ -78,7 +78,7 @@ public class UserLogicImpl implements UserService {
             exiting.setUsername(forUpdate.getUsername());
         }
 
-        userCrud.save(exiting);
+        //userCrud.save(exiting);
     }
 
     @Override

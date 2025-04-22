@@ -36,7 +36,7 @@ public class CommandLogicImpl implements CommandService {
         
         validateCommand(command);
 
-        commandCrud.save(entity);
+        //commandCrud.save(entity);
 
         //TODO execute command
         CommandBoundary rv = new CommandBoundary(entity);

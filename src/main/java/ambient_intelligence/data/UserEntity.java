@@ -1,6 +1,5 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.users.entities.RoleType;
 import ambient_intelligence.users.entities.UserId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.keyvalue.annotation.KeySpace;
