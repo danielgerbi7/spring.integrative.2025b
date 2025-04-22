@@ -1,100 +1,128 @@
 package app.messages.logic;
 
-import app.messages.interfaces.MessageCrud;
-import app.messages.interfaces.MessageLogic;
 import app.messages.boundaries.MessageBoundary;
+import app.messages.entities.IdGeneratorEntity;
 import app.messages.entities.MessageEntity;
 import app.messages.entities.NameEntity;
+import app.messages.interfaces.IdGeneratorEntityCrud;
+import app.messages.interfaces.MessageCrud;
+import app.messages.interfaces.MessageLogic;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class MessageLogicImpl implements MessageLogic {
+	private IdGeneratorEntityCrud idGenerator;
+	private MessageCrud messageCrud;
+	
+	public MessageLogicImpl(
+			MessageCrud messageCrud,
+			IdGeneratorEntityCrud idGenerator) {
+		this.messageCrud = messageCrud;
+		this.idGenerator = idGenerator;
+	}
+	
+	@Override
+	@Transactional(readOnly = false)
+	public MessageBoundary createNewMessage(MessageBoundary message) {
+		// generate unique new id for message
+		IdGeneratorEntity idEntity =
+				this.idGenerator.save(new IdGeneratorEntity());
+		message.setMessageId("" + idEntity.getId());
+		this.idGenerator.delete(idEntity);
+		
+		MessageEntity entity = message.toEntity();
+		
+		entity.setCreated(new Date());
+		
+		entity = this.messageCrud
+			.save(entity);
+		
+		return new MessageBoundary(entity);
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<MessageBoundary> getAll() {
+		Iterable<MessageEntity> it =		
+			this.messageCrud
+			.findAll();
+		
+		List<MessageBoundary> rv = new ArrayList<>();
+		
+		for (MessageEntity ent : it) {
+			rv.add(new MessageBoundary(ent));
+		}
+		
+		return rv;
+	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<MessageBoundary> getSpecificMessage(String messageId) {
+		Optional<MessageEntity> entity = this.messageCrud
+			.findById(
+					messageId);
+		return entity
+			.map(MessageBoundary::new);
+	}
 
-    private AtomicLong idGenerator;
-    private MessageCrud messageCrud;
+	@Override
+	@Transactional(readOnly = false)
+	public void deleteAll() {
+		this.messageCrud
+			.deleteAll();		
+	}
+	
+	@Override
+	@Transactional(readOnly = false)
+	public void update(String messageId, MessageBoundary boundaryForUpdate) {
+		MessageEntity existing = this.messageCrud
+			.findById(messageId)
+			.orElseThrow(()->new RuntimeException("no message to update by id: " + messageId));
+		
+		if (boundaryForUpdate.getMessageId() != null) {
+			// do nothing
+		}
+		
+		if (boundaryForUpdate.getCreated() != null) {
+			// do nothing
+		}
+		
+		if (boundaryForUpdate.getMessage() != null) {
+			existing.setMessage(boundaryForUpdate.getMessage());
+		}
+		
+		if (boundaryForUpdate.getName() != null) {
+			NameEntity nameEntity = existing.getName();
+			
+			if (boundaryForUpdate.getName().getFirst() != null) {
+				nameEntity.setFirst(boundaryForUpdate.getName().getFirst());
+			}
+			
+			if (boundaryForUpdate.getName().getLast() != null) {
+				nameEntity.setLast(boundaryForUpdate.getName().getLast());
+			}
 
-    public MessageLogicImpl(MessageCrud messageCrud) {
-        this.messageCrud = messageCrud;
-        this.idGenerator = new AtomicLong(1L);
-    }
+			existing.setName(nameEntity);
+		}
+		
+		if (boundaryForUpdate.getType() != null) {
+			existing.setType(boundaryForUpdate.getType());
+		}
 
-    @Override
-    public MessageBoundary createNewMessage(MessageBoundary message) {
-        MessageEntity entity = message.toEntity();
-
-        // generate unique id for the message
-        entity.setMessageId(this.idGenerator.getAndIncrement());
-        entity.setCreated(new Date());
-
-        entity = this.messageCrud.save(entity);
-        return new MessageBoundary(entity);
-    }
-
-    @Override
-    public List<MessageBoundary> getAll() {
-        Iterable<MessageEntity> it = messageCrud.findAll();
-
-        List<MessageBoundary> rv = new ArrayList<>();
-        for (MessageEntity ent : it) {
-            rv.add(new MessageBoundary(ent));
-        }
-        return rv;
-    }
-
-    @Override
-    public Optional<MessageBoundary> getSpecificMessage(String messageId) {
-        Optional<MessageEntity> entity = this.messageCrud.findById(Long.parseLong(messageId));
-        return entity.map(MessageBoundary::new);
-    }
-
-    @Override
-    public void deleteAll() {
-        this.messageCrud.deleteAll();
-    }
-
-    @Override
-    public void update(String messageId, MessageBoundary forUpdate) {
-        MessageEntity existing = this.messageCrud.findById(Long.parseLong(messageId))
-                .orElseThrow(() -> new RuntimeException("No message to update by id: " + messageId));
-
-        if (forUpdate.getMessageId() != null) {
-            //do nothing
-        }
-
-        if (forUpdate.getCreated() != null) {
-            //do nothing
-        }
-
-        if (forUpdate.getDetails() != null) {
-            existing.setDetails(forUpdate.getDetails());
-        }
-
-        if (forUpdate.getMessage() != null) {
-            existing.setMessage(forUpdate.getMessage());
-        }
-
-        if (forUpdate.getName() != null) {
-            NameEntity name = existing.getName();
-
-            if (name.getFirst() != null) {
-                existing.getName().setFirst(name.getFirst());
-            }
-
-            if (name.getLast() != null) {
-                existing.getName().setLast(name.getLast());
-            }
-        }
-
-        if (forUpdate.getType() != null) {
-            existing.setType(forUpdate.getType());
-        }
-
-        this.messageCrud.save(existing);
-    }
+		if (boundaryForUpdate.getDetails() != null) {
+			existing.setDetails(boundaryForUpdate.getDetails());
+		}
+		
+		this.messageCrud
+			.save(existing);
+	}
 }
+
+

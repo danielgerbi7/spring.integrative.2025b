@@ -23,8 +23,8 @@ public class ObjectLogicImpl implements ObjectLogic {
     private ObjectCrud objectCrud;
     private SystemConfig conf;
 
-    public ObjectLogicImpl(ObjectCrud objectCrud, SystemConfig conf) {
-        this.objectCrud = objectCrud;
+    public ObjectLogicImpl(/*ObjectCrud objectCrud,*/ SystemConfig conf) {
+        //this.objectCrud = objectCrud;
         this.conf = conf;
         this.idGenerator = new AtomicLong(1L);
     }

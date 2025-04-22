@@ -1,7 +1,8 @@
 package app.messages.controllers;
 
-import app.messages.interfaces.MessageLogic;
+import app.messages.AfekaMessageNotFoundException;
 import app.messages.boundaries.MessageBoundary;
+import app.messages.interfaces.MessageLogic;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,7 +48,7 @@ public class EnhancedMessageController {
 		System.err.println("*** getSpecificMessage: " + messageId);
 
 		MessageBoundary rv = messageLogic.getSpecificMessage(messageId)
-				.orElseThrow(() -> new RuntimeException("Could not find message by id: " + messageId));
+				.orElseThrow(() -> new AfekaMessageNotFoundException("Could not find message by id: " + messageId));
 //		MessageBoundary rv = new MessageBoundary("message #1");
 //		rv.setMessageId(messageId);
 		return rv;

@@ -16,8 +16,8 @@ public class UserLogicImpl implements UserLogic {
     private UserCrud userCrud;
     private SystemConfig conf;
 
-    public UserLogicImpl(UserCrud userCrud, SystemConfig conf) {
-        this.userCrud = userCrud;
+    public UserLogicImpl(/*UserCrud userCrud, */SystemConfig conf) {
+        //this.userCrud = userCrud;
         this.conf = conf;
         this.idGenerator = new AtomicLong(1L);
     }

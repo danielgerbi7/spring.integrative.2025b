@@ -3,22 +3,10 @@ package app.messages.boundaries;
 import app.messages.entities.MessageEntity;
 import app.messages.entities.MessageType;
 import app.messages.entities.NameEntity;
+
 import java.util.Date;
 import java.util.Map;
 
-/*
-{
-  "messageId":"1",
-  "message":"hello",
-  "name":{
-    "first":"Jane",
-    "last":"Smith"
-  },
-  "created":"2025-03-30T15:42:50.123+02:00",
-  "type":"STANDARD",
-  "details":{}  
-}
- */
 public class MessageBoundary {
 	private String messageId;
 	private String message;
@@ -31,34 +19,36 @@ public class MessageBoundary {
 	}
 
 	public MessageBoundary(String message) {
-		this.message = message;
+		this.message = message; 
 	}
 
-	public MessageBoundary(MessageEntity entity){
+	public MessageBoundary(String message, NameBoundary name) {
+		this.message = message;
+		this.name = name;
+	}
+
+	public MessageBoundary(MessageEntity entity) {
 		if (entity.getMessageId() != null) {
-			this.messageId = entity.getMessageId().toString();
-		}
-		else {
+			this.messageId = entity.getMessageId();
+		}else {
 			this.messageId = null;
 		}
-
+		
 		this.message = entity.getMessage();
-
+		
 		if (entity.getName() != null) {
 			this.name = new NameBoundary(
-					entity.getName().getFirst(),
-					entity.getName().getLast()
-			);
+					entity.getName().getFirst(), 
+					entity.getName().getLast());
+		}else {
+			this.name = null;
 		}
-		else {
-			this.name = new NameBoundary(null, null);
-		}
-
+		
 		this.created = entity.getCreated();
 		this.type = entity.getType();
-		this.details = entity.getDetails();
+		this.details = entity.getDetails();		
 	}
-
+	
 	public String getMessageId() {
 		return messageId;
 	}
@@ -109,26 +99,28 @@ public class MessageBoundary {
 
 	public MessageEntity toEntity() {
 		MessageEntity rv = new MessageEntity();
-		rv.setMessageId(
-				Long.parseLong(this.getMessageId())
-		);
-		rv.setMessage(this.getMessage());
-
+		
+		if (this.getMessageId() != null) {
+		  rv.setMessageId(
+				this.getMessageId());
+		}else {
+			rv.setMessageId(null);
+		}
 		if (this.getName() != null) {
 			rv.setName(new NameEntity(
-					this.getName().getFirst(),
-					this.getName().getLast()
-			));
-		}
-		else {
+				this.getName().getFirst(), 
+				this.getName().getLast()));
+		}else {
 			rv.setName(new NameEntity(null, null));
 		}
-		rv.setCreated(this.getCreated());
 		rv.setType(this.getType());
+		rv.setMessage(this.getMessage());
+		rv.setCreated(this.getCreated());
 		rv.setDetails(this.getDetails());
+		
 		return rv;
 	}
-
+	
 	@Override
 	public String toString() {
 		return "{" 
