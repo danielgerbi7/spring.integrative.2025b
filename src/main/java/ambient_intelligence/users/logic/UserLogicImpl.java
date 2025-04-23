@@ -4,35 +4,37 @@ import ambient_intelligence.SystemConfig;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.messages.boundaries.MessageBoundary;
+import ambient_intelligence.messages.interfaces.IdGeneratorEntityCrud;
+import ambient_intelligence.users.UserNotFoundException;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.interfaces.UserCrud;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class UserLogicImpl implements UserService {
-    private AtomicLong idGenerator;
     private UserCrud userCrud;
     private SystemConfig conf;
 
-    public UserLogicImpl(/*UserCrud userCrud, */SystemConfig conf) {
-        //this.userCrud = userCrud;
+    public UserLogicImpl(UserCrud userCrud, SystemConfig conf) {
+        this.userCrud = userCrud;
         this.conf = conf;
-        this.idGenerator = new AtomicLong(1L);
     }
 
     @Override
+    @Transactional
     public UserBoundary createUser(UserBoundary user) {
 
+        user.getUserId().setSystemID(conf.getSystemId());
         UserEntity entity = user.toEntity();
-        entity.getUserId().setSystemID(conf.getSystemId());
 
         validateUser(entity);
 
-        //userCrud.save(entity);
+        entity = userCrud.save(entity);
 
         return new UserBoundary(entity);
     }
@@ -41,28 +43,29 @@ public class UserLogicImpl implements UserService {
 
     private void validateUser(UserEntity user) {
         if(user.getUserId() == null) {
-            throw new RuntimeException("UserId cannot be null");
+            throw new UserNotFoundException("UserId cannot be null");
         }
 
-        if(!UserHelper.isEmailValid(user.getUserId())) {
-            throw new RuntimeException("User should have a valid email");
+        if(!UserHelper.isEmailValid(user.getUserId().split("-")[0])) {
+            throw new UserNotFoundException("User should have a valid email");
         }
 
         if(user.getUsername() == null) {
-            throw new RuntimeException("Username cannot be null");
+            throw new UserNotFoundException("Username cannot be null");
         }
 
         if(user.getRole() == null) {
-            throw new RuntimeException("User role cannot be null");
+            throw new UserNotFoundException("User role cannot be null");
         }
 
     }
 
     @Override
+    @Transactional
     public void updateUser(String systemID, String userEmail, UserBoundary update) {
-        UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID))
+        UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID).toString())
                 .orElseThrow(() ->
-                        new RuntimeException("No user to update with the email: " + userEmail + ", " + systemID));
+                        new UserNotFoundException("No user to update with the email: " + userEmail + ", " + systemID));
 
         if (update.getUserId() != null) {
             //do nothing
@@ -80,12 +83,13 @@ public class UserLogicImpl implements UserService {
             exiting.setUsername(update.getUsername());
         }
 
-        //userCrud.save(exiting);
+        userCrud.save(exiting);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<UserBoundary> login(String systemId, String userEmail) {
-        Optional<UserEntity> entity = userCrud.findById(new UserId(userEmail, systemId));
+        Optional<UserEntity> entity = userCrud.findById(new UserId(userEmail, systemId).toString());
 
         return entity
                 .map(UserBoundary::new);

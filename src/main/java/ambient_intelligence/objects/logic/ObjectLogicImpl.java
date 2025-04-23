@@ -64,7 +64,7 @@ public class ObjectLogicImpl implements ObjectService {
             throw new RuntimeException("Status must be defined");
         }
 
-        if(!UserHelper.isEmailValid(obj.getCreatedBy())) {
+        if(!UserHelper.isEmailValid(obj.getCreatedBy().getEmail())) {
             throw new RuntimeException("Creator should have a valid email");
         }
     }

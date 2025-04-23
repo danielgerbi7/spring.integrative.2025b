@@ -32,7 +32,7 @@ public class UserController {
 
 
         return userLogic.login(systemID, userEmail).orElseThrow(()
-                -> new UserNotFoundException("Could not find object by email: " + userEmail));
+                -> new UserNotFoundException("Could not find object by email/systemID: " + userEmail + "/" + systemID));
     }
 
     @PutMapping(path = "/{systemID}/{userEmail}",
