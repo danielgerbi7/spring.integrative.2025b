@@ -5,6 +5,7 @@ import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.messages.boundaries.MessageBoundary;
 import ambient_intelligence.messages.interfaces.IdGeneratorEntityCrud;
+import ambient_intelligence.users.UserBadRequestException;
 import ambient_intelligence.users.UserNotFoundException;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
@@ -43,19 +44,19 @@ public class UserLogicImpl implements UserService {
 
     private void validateUser(UserEntity user) {
         if(user.getUserId() == null) {
-            throw new UserNotFoundException("UserId cannot be null");
+            throw new UserBadRequestException("UserId cannot be null");
         }
 
         if(!UserHelper.isEmailValid(user.getUserId().split("-")[0])) {
-            throw new UserNotFoundException("User should have a valid email");
+            throw new UserBadRequestException("User should have a valid email");
         }
 
         if(user.getUsername() == null) {
-            throw new UserNotFoundException("Username cannot be null");
+            throw new UserBadRequestException("Username cannot be null");
         }
 
         if(user.getRole() == null) {
-            throw new UserNotFoundException("User role cannot be null");
+            throw new UserBadRequestException("User role cannot be null");
         }
 
     }
@@ -65,7 +66,7 @@ public class UserLogicImpl implements UserService {
     public void updateUser(String systemID, String userEmail, UserBoundary update) {
         UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID).toString())
                 .orElseThrow(() ->
-                        new UserNotFoundException("No user to update with the email: " + userEmail + ", " + systemID));
+                        new UserBadRequestException("No user to update with the email: " + userEmail + ", " + systemID));
 
         if (update.getUserId() != null) {
             //do nothing

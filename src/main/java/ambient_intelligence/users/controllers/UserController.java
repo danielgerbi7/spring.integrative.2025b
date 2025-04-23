@@ -2,7 +2,7 @@ package ambient_intelligence.users.controllers;
 
 
 import ambient_intelligence.logic.UserService;
-import ambient_intelligence.users.UserNotFoundException;
+import ambient_intelligence.users.UserNotExistsException;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +32,7 @@ public class UserController {
 
 
         return userLogic.login(systemID, userEmail).orElseThrow(()
-                -> new UserNotFoundException("Could not find object by email/systemID: " + userEmail + "/" + systemID));
+                -> new UserNotExistsException("Could not find object by email/systemID: " + userEmail + "/" + systemID));
     }
 
     @PutMapping(path = "/{systemID}/{userEmail}",
