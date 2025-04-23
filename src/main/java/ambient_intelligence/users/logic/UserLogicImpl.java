@@ -3,11 +3,13 @@ package ambient_intelligence.users.logic;
 import ambient_intelligence.SystemConfig;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.UserService;
+import ambient_intelligence.messages.boundaries.MessageBoundary;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.interfaces.UserCrud;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -23,9 +25,9 @@ public class UserLogicImpl implements UserService {
     }
 
     @Override
-    public UserBoundary createUser(UserBoundary obj) {
+    public UserBoundary createUser(UserBoundary user) {
 
-        UserEntity entity = obj.toEntity();
+        UserEntity entity = user.toEntity();
         entity.getUserId().setSystemID(conf.getSystemId());
 
         validateUser(entity);
@@ -57,36 +59,36 @@ public class UserLogicImpl implements UserService {
     }
 
     @Override
-    public void updateUser(String systemID, String userEmail, UserBoundary forUpdate) {
+    public void updateUser(String systemID, String userEmail, UserBoundary update) {
         UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID))
                 .orElseThrow(() ->
                         new RuntimeException("No user to update with the email: " + userEmail + ", " + systemID));
 
-        if (forUpdate.getUserId() != null) {
+        if (update.getUserId() != null) {
             //do nothing
         }
 
-        if(forUpdate.getRole() != null){
+        if(update.getRole() != null){
             //do nothing
         }
 
-        if(forUpdate.getAvatar() != null){
-            exiting.setAvatar(forUpdate.getAvatar());
+        if(update.getAvatar() != null){
+            exiting.setAvatar(update.getAvatar());
         }
 
-        if(forUpdate.getUsername() != null){
-            exiting.setUsername(forUpdate.getUsername());
+        if(update.getUsername() != null){
+            exiting.setUsername(update.getUsername());
         }
 
         //userCrud.save(exiting);
     }
 
     @Override
-    public UserBoundary getUser(String systemId, String userEmail) {
-        UserEntity entity = userCrud.findById(new UserId(userEmail, systemId))
-                .orElseThrow(() -> new RuntimeException("Could not find object by email: " + userEmail));
+    public Optional<UserBoundary> login(String systemId, String userEmail) {
+        Optional<UserEntity> entity = userCrud.findById(new UserId(userEmail, systemId));
 
-        return new UserBoundary(entity);
+        return entity
+                .map(UserBoundary::new);
     }
 }
 
