@@ -1,7 +1,7 @@
 package ambient_intelligence.messages.logic;
 
+import ambient_intelligence.data.IdGeneratorEntity;
 import ambient_intelligence.messages.boundaries.MessageBoundary;
-import ambient_intelligence.messages.entities.IdGeneratorEntity;
 import ambient_intelligence.messages.entities.MessageEntity;
 import ambient_intelligence.messages.entities.NameEntity;
 import ambient_intelligence.messages.interfaces.IdGeneratorEntityCrud;

@@ -1,4 +1,4 @@
-package ambient_intelligence.messages.entities;
+package ambient_intelligence.data;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
