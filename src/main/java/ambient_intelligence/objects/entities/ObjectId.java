@@ -41,10 +41,7 @@ public class ObjectId {
 
     @Override
     public String toString() {
-        return "{" +
-                "objectId='" + objectId +
-                ", systemID='" + systemID +
-                '}';
+        return objectId + "-" + systemID;
     }
 
     @Override

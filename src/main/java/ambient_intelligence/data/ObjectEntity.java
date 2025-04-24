@@ -1,34 +1,36 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.entities.ObjectStatus;
 import ambient_intelligence.objects.entities.ObjectType;
 import ambient_intelligence.users.entities.UserId;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.keyvalue.annotation.KeySpace;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.util.Date;
 import java.util.Map;
 
-@KeySpace("objects")
+@Entity
+@Table(name = "objects")
 public class ObjectEntity {
-    @Id private ObjectId id;
+    @Id private String id;
     private ObjectType type;
     private String alias;
     private ObjectStatus status;
     private Boolean active;
-    private Date creationTimestamp;
-    private UserId createdBy;
-    private Map<String, Object> objectDetails;
+    @Transient private Date creationTimestamp;
+    @Transient private UserId createdBy; //TODO add relation to user
+    @Transient private Map<String, Object> objectDetails;
 
     public ObjectEntity() {
     }
 
-    public ObjectId getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(ObjectId id) {
+    public void setId(String id) {
         this.id = id;
     }
 

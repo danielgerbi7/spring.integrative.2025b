@@ -2,6 +2,7 @@ package ambient_intelligence.objects.controllers;
 
 import ambient_intelligence.logic.ObjectService;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
+import ambient_intelligence.objects.error.ObjectNotFoundException;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,7 +35,7 @@ public class ObjectController {
     public ObjectBoundary retrieveObject(@PathVariable("systemID") String systemID, @PathVariable("objectId") String objectId) {
         System.err.println("**** retrieveObject " + systemID + ", "+ objectId);
         return objectLogic.getSpecificObject(systemID, objectId)
-                .orElseThrow(() -> new RuntimeException("Could not find object by id: " + objectId));
+                .orElseThrow(() -> new ObjectNotFoundException("Could not find object by id: " + objectId));
     }
 
     @GetMapping(produces = {MediaType.APPLICATION_JSON_VALUE})
