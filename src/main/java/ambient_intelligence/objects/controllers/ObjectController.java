@@ -19,7 +19,7 @@ public class ObjectController {
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public ObjectBoundary createObject(@RequestBody ObjectBoundary obj) {
         System.err.println("**** create object " + obj);
-        return objectLogic.createObject(obj);
+        return objectLogic.create(obj);
     }
 
     @PutMapping(path = "/{systemID}/{objectId}",
@@ -33,13 +33,14 @@ public class ObjectController {
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public ObjectBoundary retrieveObject(@PathVariable("systemID") String systemID, @PathVariable("objectId") String objectId) {
         System.err.println("**** retrieveObject " + systemID + ", "+ objectId);
-        return objectLogic.getObject(systemID, objectId);
+        return objectLogic.getSpecificObject(systemID, objectId)
+                .orElseThrow(() -> new RuntimeException("Could not find object by id: " + objectId));
     }
 
     @GetMapping(produces = {MediaType.APPLICATION_JSON_VALUE})
     public ObjectBoundary[] getAllObject() {
         System.err.println("**** getAllObject ");
-        return objectLogic.getAll().toArray(new ObjectBoundary[0]);
+        return objectLogic.getAllObjects().toArray(new ObjectBoundary[0]);
     }
 
 }

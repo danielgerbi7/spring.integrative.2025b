@@ -11,10 +11,7 @@ import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -30,9 +27,9 @@ public class ObjectLogicImpl implements ObjectService {
     }
 
     @Override
-    public ObjectBoundary createObject(ObjectBoundary obj) {
+    public ObjectBoundary create(ObjectBoundary object) {
 
-        ObjectEntity entity = obj.toEntity();
+        ObjectEntity entity = object.toEntity();
         entity.getId().setSystemID(conf.getSystemId());
         entity.getId().setObjectId(String.valueOf(idGenerator.getAndIncrement()));
         entity.getCreatedBy().setSystemID(conf.getSystemId());
@@ -70,57 +67,55 @@ public class ObjectLogicImpl implements ObjectService {
     }
 
     @Override
-    public void updateObject(String systemID, String objectId, ObjectBoundary forUpdate) {
+    public void updateObject(String systemID, String objectId, ObjectBoundary update) {
         ObjectEntity exiting = objectCrud.findById(new ObjectId(objectId, systemID))
                 .orElseThrow(() ->
                     new RuntimeException("No object to update with the id: " + objectId + ", " + systemID)
                 );
 
-        if (forUpdate.getId() != null) {
+        if (update.getId() != null) {
             //do nothing
         }
 
-        if(forUpdate.getType() != null){
+        if(update.getType() != null){
             //do nothing
         }
 
-        if(forUpdate.getAlias() != null){
-            exiting.setAlias(forUpdate.getAlias());
+        if(update.getAlias() != null){
+            exiting.setAlias(update.getAlias());
         }
 
-        if(forUpdate.getStatus() != null){
-            exiting.setStatus(forUpdate.getStatus());
+        if(update.getStatus() != null){
+            exiting.setStatus(update.getStatus());
         }
 
-        if(forUpdate.getActive() != null){
-            exiting.setActive(forUpdate.getActive());
+        if(update.getActive() != null){
+            exiting.setActive(update.getActive());
         }
 
-        if(forUpdate.getCreatedBy() != null){
+        if(update.getCreatedBy() != null){
             //do nothing
         }
 
-        if(forUpdate.getCreationTimestamp() != null){
+        if(update.getCreationTimestamp() != null){
             //do nothing
         }
 
-        if (forUpdate.getObjectDetails() != null){
-            exiting.setObjectDetails(forUpdate.getObjectDetails());
+        if (update.getObjectDetails() != null){
+            exiting.setObjectDetails(update.getObjectDetails());
         }
 
         //objectCrud.save(exiting);
     }
 
     @Override
-    public ObjectBoundary getObject(String systemID, String objectId) {
-        ObjectEntity entity = objectCrud.findById(new ObjectId(objectId, systemID))
-                .orElseThrow(() -> new RuntimeException("Could not find object by id: " + objectId));
-
-        return new ObjectBoundary(entity);
+    public Optional<ObjectBoundary> getSpecificObject(String systemID, String objectId) {
+        Optional<ObjectEntity> entity = objectCrud.findById(new ObjectId(objectId, systemID));
+        return entity.map(ObjectBoundary::new);
     }
 
     @Override
-    public List<ObjectBoundary> getAll() {
+    public List<ObjectBoundary> getAllObjects() {
         Iterable<ObjectEntity> it = objectCrud.findAll();
 
         List<ObjectBoundary> rv = new ArrayList<>();
@@ -128,5 +123,27 @@ public class ObjectLogicImpl implements ObjectService {
             rv.add(new ObjectBoundary(ent));
         }
         return rv;
+    }
+
+    @Override
+    public void deleteAllObjects() {
+        //TODO move delete from admin logic
+    }
+
+    @Override
+    public void bindObject(String parentSystemID, String parentObjectId, String childSystemID, String childObjectId) {
+        //TODO
+    }
+
+    @Override
+    public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId) {
+        //TODO
+        return List.of();
+    }
+
+    @Override
+    public List<ObjectBoundary> getParents(String childSystemID, String childObjectId) {
+        //TODO
+        return List.of();
     }
 }
