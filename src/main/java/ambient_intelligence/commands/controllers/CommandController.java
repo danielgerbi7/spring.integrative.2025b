@@ -22,6 +22,6 @@ public class CommandController {
         produces = {MediaType.APPLICATION_JSON_VALUE})
     public Object[] invokeACommand(@RequestBody CommandBoundary command) {
         System.err.println("*** invokeACommand: " + command);
-        return commandLogic.invokeACommand(command).toArray(new Object[0]);
+        return commandLogic.invokeCommand(command).toArray(new Object[0]);
     }
 }
