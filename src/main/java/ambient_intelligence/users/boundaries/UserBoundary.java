@@ -16,7 +16,12 @@ public class UserBoundary {
     public UserBoundary(UserEntity entity){
 
         if (entity.getUserId() != null) {
-            this.userId = entity.getUserId();
+            String[] arr = entity.getUserId().split("-");
+            if (arr.length == 2) {
+                this.userId = new UserId(arr[0], arr[1]);
+            } else {
+                this.userId = new UserId(arr[0]);
+            }
         }else {
             this.userId = new UserId(null);
         }
@@ -63,9 +68,9 @@ public class UserBoundary {
         UserEntity entity = new UserEntity();
 
         if (this.getUserId() != null) {
-            entity.setUserId(this.getUserId());
+            entity.setUserId(this.getUserId().toString());
         } else {
-            entity.setUserId(new UserId(null));
+            entity.setUserId("");
         }
 
         entity.setRole(this.role);

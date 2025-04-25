@@ -41,10 +41,7 @@ public class UserId {
 
     @Override
     public String toString() {
-        return "{" +
-                "email='" + email +
-                ", systemID='" + systemID +
-                '}';
+        return email + "-" + systemID;
     }
 
     @Override
