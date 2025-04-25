@@ -2,7 +2,7 @@ package ambient_intelligence.users.controllers;
 
 
 import ambient_intelligence.logic.UserService;
-import ambient_intelligence.users.UserNotExistsException;
+import ambient_intelligence.users.error.UserNotExistsException;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;

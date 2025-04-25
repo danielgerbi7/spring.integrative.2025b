@@ -3,10 +3,7 @@ package ambient_intelligence.users.logic;
 import ambient_intelligence.SystemConfig;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.UserService;
-import ambient_intelligence.messages.boundaries.MessageBoundary;
-import ambient_intelligence.messages.interfaces.IdGeneratorEntityCrud;
-import ambient_intelligence.users.UserBadRequestException;
-import ambient_intelligence.users.UserNotFoundException;
+import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.interfaces.UserCrud;
@@ -14,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class UserLogicImpl implements UserService {

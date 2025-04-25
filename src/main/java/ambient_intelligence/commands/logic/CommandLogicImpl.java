@@ -53,7 +53,7 @@ public class CommandLogicImpl implements CommandService {
             throw new RuntimeException("Must have a command");
         }
 
-        if (!UserHelper.isEmailValid(command.getInvokedBy().getEmail())) {
+        if (!UserHelper.isEmailValid(command.getInvokedBy())) {
             throw new RuntimeException("User should have a valid email");
         }
 
