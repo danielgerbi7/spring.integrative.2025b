@@ -10,6 +10,7 @@ import ambient_intelligence.objects.entities.AbnormalEvent;
 import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.entities.ObjectType;
 import ambient_intelligence.objects.error.InvalidObjectException;
+import ambient_intelligence.objects.error.ObjectNotFoundException;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Service;
@@ -80,7 +81,7 @@ public class ObjectLogicImpl implements ObjectService {
     public void updateObject(String systemID, String objectId, ObjectBoundary update) {
         ObjectEntity exiting = objectCrud.findById(new ObjectId(objectId, systemID).toString())
                 .orElseThrow(() ->
-                    new RuntimeException("No object to update with the id: " + objectId + ", " + systemID)
+                    new ObjectNotFoundException("No object to update with the id: " + objectId + ", " + systemID)
                 );
 
         if (update.getId() != null) {

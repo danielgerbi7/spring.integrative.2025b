@@ -10,4 +10,12 @@ public class UserHelper {
     public static boolean isEmailValid(UserId userId) {
         return userId.getEmail() != null && isEmailValid(userId.getEmail());
     }
+
+    public static UserId getUserIdFromString(String userId) {
+        String[] parts = userId.split("-");
+        if (parts.length != 2) {
+            return new UserId(null);
+        }
+        return new UserId(parts[0], parts[1]);
+    }
 }

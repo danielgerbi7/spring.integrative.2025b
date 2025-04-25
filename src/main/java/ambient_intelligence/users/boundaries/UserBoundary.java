@@ -3,6 +3,7 @@ package ambient_intelligence.users.boundaries;
 import ambient_intelligence.data.RoleType;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.users.logic.UserHelper;
 
 public class UserBoundary {
     private UserId userId;
@@ -16,12 +17,14 @@ public class UserBoundary {
     public UserBoundary(UserEntity entity){
 
         if (entity.getUserId() != null) {
-            String[] arr = entity.getUserId().split("-");
-            if (arr.length == 2) {
-                this.userId = new UserId(arr[0], arr[1]);
-            } else {
-                this.userId = new UserId(arr[0]);
-            }
+
+            this.userId = UserHelper.getUserIdFromString(entity.getUserId());
+//            String[] arr = entity.getUserId().split("-");
+//            if (arr.length == 2) {
+//                this.userId = new UserId(arr[0], arr[1]);
+//            } else {
+//                this.userId = new UserId(arr[0]);
+//            }
         }else {
             this.userId = new UserId(null);
         }

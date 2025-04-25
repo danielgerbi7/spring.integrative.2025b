@@ -43,7 +43,8 @@ public class UserLogicImpl implements UserService {
             throw new UserBadRequestException("UserId cannot be null");
         }
 
-        if(!UserHelper.isEmailValid(user.getUserId().split("-")[0])) {
+        UserId userId = UserHelper.getUserIdFromString(user.getUserId());
+        if(!UserHelper.isEmailValid(userId)) {
             throw new UserBadRequestException("User should have a valid email");
         }
 
