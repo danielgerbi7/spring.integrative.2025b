@@ -1,4 +1,4 @@
-package ambient_intelligence.users;
+package ambient_intelligence.users.error;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
