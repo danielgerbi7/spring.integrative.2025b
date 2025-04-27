@@ -2,6 +2,9 @@ package ambient_intelligence.admin.controller;
 
 import ambient_intelligence.commands.boundaries.CommandBoundary;
 import ambient_intelligence.logic.AdminService;
+import ambient_intelligence.logic.CommandService;
+import ambient_intelligence.logic.ObjectService;
+import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,31 +16,35 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(path = {"/ambient-intelligence/admin"})
 public class AdminController {
 
-    public AdminService adminLogic;
+    private UserService userService;
+    private CommandService commandService;
+    private ObjectService objectService;
 
-    public AdminController(AdminService adminLogic) {
-        this.adminLogic = adminLogic;
+    public AdminController(UserService userService, ObjectService objectService, CommandService commandService) {
+        this.userService = userService;
+        this.objectService = objectService;
+        this.commandService = commandService;
     }
 
     @DeleteMapping(
             path = {"/users"}
     )
     public void deleteAllUsers(){
-       adminLogic.deleteAllUsers();
+       userService.deleteAllUsers();
     }
 
     @DeleteMapping(
             path = {"/objects"}
     )
     public void deleteAllObject(){
-        adminLogic.deleteAllObjects();
+        objectService.deleteAllObjects();
     }
 
     @DeleteMapping(
             path = {"/commands"}
     )
     public void deleteAllCommands(){
-        adminLogic.deleteAllCommands();
+        commandService.deleteAllCommands();
     }
 
     @GetMapping(
@@ -45,7 +52,7 @@ public class AdminController {
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
     public UserBoundary[] exportAllUsers() {
-        return this.adminLogic.getAllUsers().toArray(new UserBoundary[0]);
+        return this.userService.getAllUsers().toArray(new UserBoundary[0]);
     }
 
     @GetMapping(
@@ -53,7 +60,7 @@ public class AdminController {
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
     public CommandBoundary[] exportAllCommandsHistory() {
-        return this.adminLogic.getAllCommand().toArray(new CommandBoundary[0]);
+        return this.commandService.getAllCommandsHistory().toArray(new CommandBoundary[0]);
     }
 
 }

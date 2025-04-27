@@ -141,7 +141,7 @@ public class ObjectLogicImpl implements ObjectService {
     @Transactional
     @Override
     public void deleteAllObjects() {
-        //TODO move delete from admin logic
+        objectCrud.deleteAll();
     }
 
     @Transactional
