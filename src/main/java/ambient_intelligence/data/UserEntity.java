@@ -1,12 +1,16 @@
 package ambient_intelligence.data;
 
 import ambient_intelligence.users.entities.UserId;
-import org.springframework.data.annotation.Id;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import org.springframework.data.keyvalue.annotation.KeySpace;
 
-@KeySpace("users")
+@Entity
+@Table(name = "USERS")
 public class UserEntity {
-    @Id private UserId userId;
+    @Id private String userId;
     private String username;
     private String avatar;
     private RoleType role;
@@ -14,11 +18,11 @@ public class UserEntity {
     public UserEntity() {
     }
 
-    public UserId getUserId() {
+    public String getUserId() {
         return userId;
     }
 
-    public void setUserId(UserId userId) {
+    public void setUserId(String userId) {
         this.userId = userId;
     }
 
