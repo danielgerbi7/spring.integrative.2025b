@@ -1,40 +1,46 @@
 package ambient_intelligence.objects.logic;
 
 import ambient_intelligence.SystemConfig;
+import ambient_intelligence.data.IdGeneratorEntity;
 import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.logic.ObjectService;
+import ambient_intelligence.messages.interfaces.IdGeneratorEntityCrud;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
 import ambient_intelligence.objects.entities.AbnormalEvent;
 import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.entities.ObjectType;
+import ambient_intelligence.objects.error.InvalidObjectException;
+import ambient_intelligence.objects.error.ObjectNotFoundException;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.*;
 
 @Service
 public class ObjectLogicImpl implements ObjectService {
-    private AtomicLong idGenerator;
+    private IdGeneratorEntityCrud idGenerator;
     private ObjectCrud objectCrud;
     private SystemConfig conf;
 
-    public ObjectLogicImpl(/*ObjectCrud objectCrud,*/ SystemConfig conf) {
-        //this.objectCrud = objectCrud;
+    public ObjectLogicImpl(ObjectCrud objectCrud, IdGeneratorEntityCrud idGenerator, SystemConfig conf) {
+        this.objectCrud = objectCrud;
         this.conf = conf;
-        this.idGenerator = new AtomicLong(1L);
+        this.idGenerator = idGenerator;
     }
 
-    @Override
-    public ObjectBoundary createObject(ObjectBoundary obj) {
 
-        ObjectEntity entity = obj.toEntity();
-        entity.getId().setSystemID(conf.getSystemId());
-        entity.getId().setObjectId(String.valueOf(idGenerator.getAndIncrement()));
+    @Transactional
+    @Override
+    public ObjectBoundary create(ObjectBoundary object) {
+
+        IdGeneratorEntity idEntity =
+                this.idGenerator.save(new IdGeneratorEntity());
+        object.setId(new ObjectId(idEntity.getId().toString(), conf.getSystemId()));
+        this.idGenerator.delete(idEntity);
+
+        ObjectEntity entity = object.toEntity();
         entity.getCreatedBy().setSystemID(conf.getSystemId());
         entity.setCreationTimestamp(new Date());
 
@@ -46,81 +52,83 @@ public class ObjectLogicImpl implements ObjectService {
             //default -> throw new IllegalStateException("Unexpected value: " + entity.getType());
         }
 
-        //objectCrud.save(entity);
+        entity = objectCrud.save(entity);
 
         return new ObjectBoundary(entity);
     }
+
 
     private void validateObject(ObjectEntity obj) {
         if (obj.getType() == null) {
-            throw new RuntimeException("Type must be defined");
+            throw new InvalidObjectException("Type must be defined");
         }
 
         if (obj.getCreatedBy() == null) {
-            throw new RuntimeException("Object should have a valid creator");
+            throw new InvalidObjectException("Object should have a valid creator");
         }
 
         if (obj.getStatus() == null) {
-            throw new RuntimeException("Status must be defined");
+            throw new InvalidObjectException("Status must be defined");
         }
 
         if(!UserHelper.isEmailValid(obj.getCreatedBy())) {
-            throw new RuntimeException("Creator should have a valid email");
+            throw new InvalidObjectException("Creator should have a valid email");
         }
     }
 
+    @Transactional
     @Override
-    public void updateObject(String systemID, String objectId, ObjectBoundary forUpdate) {
-        ObjectEntity exiting = objectCrud.findById(new ObjectId(objectId, systemID))
+    public void updateObject(String systemID, String objectId, ObjectBoundary update) {
+        ObjectEntity exiting = objectCrud.findById(new ObjectId(objectId, systemID).toString())
                 .orElseThrow(() ->
-                    new RuntimeException("No object to update with the id: " + objectId + ", " + systemID)
+                    new ObjectNotFoundException("No object to update with the id: " + objectId + ", " + systemID)
                 );
 
-        if (forUpdate.getId() != null) {
+        if (update.getId() != null) {
             //do nothing
         }
 
-        if(forUpdate.getType() != null){
+        if(update.getType() != null){
             //do nothing
         }
 
-        if(forUpdate.getAlias() != null){
-            exiting.setAlias(forUpdate.getAlias());
+        if(update.getAlias() != null){
+            exiting.setAlias(update.getAlias());
         }
 
-        if(forUpdate.getStatus() != null){
-            exiting.setStatus(forUpdate.getStatus());
+        if(update.getStatus() != null){
+            exiting.setStatus(update.getStatus());
         }
 
-        if(forUpdate.getActive() != null){
-            exiting.setActive(forUpdate.getActive());
+        if(update.getActive() != null){
+            exiting.setActive(update.getActive());
         }
 
-        if(forUpdate.getCreatedBy() != null){
+        if(update.getCreatedBy() != null){
             //do nothing
         }
 
-        if(forUpdate.getCreationTimestamp() != null){
+        if(update.getCreationTimestamp() != null){
             //do nothing
         }
 
-        if (forUpdate.getObjectDetails() != null){
-            exiting.setObjectDetails(forUpdate.getObjectDetails());
+        if (update.getObjectDetails() != null){
+            exiting.setObjectDetails(update.getObjectDetails());
         }
 
-        //objectCrud.save(exiting);
+        objectCrud.save(exiting);
     }
 
+    @Transactional(readOnly = true)
     @Override
-    public ObjectBoundary getObject(String systemID, String objectId) {
-        ObjectEntity entity = objectCrud.findById(new ObjectId(objectId, systemID))
-                .orElseThrow(() -> new RuntimeException("Could not find object by id: " + objectId));
-
-        return new ObjectBoundary(entity);
+    public Optional<ObjectBoundary> getSpecificObject(String systemID, String objectId) {
+        Optional<ObjectEntity> entity = objectCrud.findById(new ObjectId(objectId, systemID).toString());
+        return entity.map(ObjectBoundary::new);
     }
 
+    @Transactional(readOnly = true)
     @Override
-    public List<ObjectBoundary> getAll() {
+    public List<ObjectBoundary> getAllObjects() {
         Iterable<ObjectEntity> it = objectCrud.findAll();
 
         List<ObjectBoundary> rv = new ArrayList<>();
@@ -128,5 +136,31 @@ public class ObjectLogicImpl implements ObjectService {
             rv.add(new ObjectBoundary(ent));
         }
         return rv;
+    }
+
+    @Transactional
+    @Override
+    public void deleteAllObjects() {
+        //TODO move delete from admin logic
+    }
+
+    @Transactional
+    @Override
+    public void bindObject(String parentSystemID, String parentObjectId, String childSystemID, String childObjectId) {
+        //TODO
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId) {
+        //TODO
+        return List.of();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> getParents(String childSystemID, String childObjectId) {
+        //TODO
+        return List.of();
     }
 }

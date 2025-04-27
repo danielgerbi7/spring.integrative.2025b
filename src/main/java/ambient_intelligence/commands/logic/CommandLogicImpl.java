@@ -25,7 +25,7 @@ public class CommandLogicImpl implements CommandService {
     }
 
     @Override
-    public List<Object> invokeACommand(CommandBoundary command) {
+    public List<Object> invokeCommand(CommandBoundary command) {
 
         CommandEntity entity = command.toEntity();
         entity.getId().setCommandId(String.valueOf(idGenerator.getAndIncrement()));
@@ -41,6 +41,17 @@ public class CommandLogicImpl implements CommandService {
         //TODO execute command
         CommandBoundary rv = new CommandBoundary(entity);
         return List.of(rv);
+    }
+
+    @Override
+    public void deleteAllCommands() {
+        //todo
+    }
+
+    //todo
+    @Override
+    public List<CommandBoundary> getAllCommandsHistory() {
+        return List.of();
     }
 
     private void validateCommand(CommandBoundary command) {

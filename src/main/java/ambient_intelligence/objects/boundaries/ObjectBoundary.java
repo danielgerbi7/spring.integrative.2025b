@@ -26,7 +26,10 @@ public class ObjectBoundary {
     public ObjectBoundary(ObjectEntity entity){
 
         if (entity.getId() != null) {
-            this.id = entity.getId();
+
+            String[] objectId = entity.getId().split("-");
+            if(objectId.length >= 2)
+                this.id = new ObjectId(objectId[0], objectId[1]);
         }else {
             this.id = new ObjectId(null);
         }
@@ -119,9 +122,9 @@ public class ObjectBoundary {
         ObjectEntity entity = new ObjectEntity();
 
         if (this.getId() != null) {
-            entity.setId(this.getId());
+            entity.setId(this.id.toString());
         } else {
-            entity.setId(new ObjectId(null));
+            entity.setId("");
         }
 
         entity.setType(this.type);
