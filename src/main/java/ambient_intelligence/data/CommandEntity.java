@@ -1,31 +1,33 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.users.entities.UserId;
-import org.springframework.data.annotation.Id;
-import org.springframework.data.keyvalue.annotation.KeySpace;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.util.Date;
 import java.util.Map;
 
-@KeySpace("commands")
+@Entity
+@Table(name = "commands")
 public class CommandEntity {
-    @Id private CommandId id;
+    @Id private String id;
     private String command;
-    private ObjectId targetObject;
     private Date invocationTimestamp;
-    private UserId invokedBy;
-    private Map<String, Object> commandAttributes;
+    @Transient private ObjectId targetObject;
+    @Transient private UserId invokedBy;
+    @Transient private Map<String, Object> commandAttributes;
 
     public CommandEntity() {
     }
 
-    public CommandId getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(CommandId id) {
+    public void setId(String id) {
         this.id = id;
     }
 

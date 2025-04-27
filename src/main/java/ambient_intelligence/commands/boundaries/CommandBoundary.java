@@ -26,7 +26,8 @@ public class CommandBoundary {
         this.commandAttributes = entity.getCommandAttributes();
 
         if (entity.getId() != null) {
-            this.id = entity.getId();
+            String[] commandId = entity.getId().split("-");
+            this.id = new CommandId(commandId[0], commandId[1]);
         }
         else {
             this.id = new CommandId(null);
@@ -96,10 +97,12 @@ public class CommandBoundary {
         rv.setCommandAttributes(this.getCommandAttributes());
 
         if (this.getId() != null) {
-            rv.setId(this.getId());
+            String commandId = this.getId().toString();
+            rv.setId(commandId);
         }
         else {
-            rv.setId(new CommandId(null));
+
+            rv.setId(" ");
         }
 
         if (this.getInvokedBy() != null) {
