@@ -1,7 +1,6 @@
 package ambient_intelligence.admin.controller;
 
 import ambient_intelligence.commands.boundaries.CommandBoundary;
-import ambient_intelligence.logic.AdminService;
 import ambient_intelligence.logic.CommandService;
 import ambient_intelligence.logic.ObjectService;
 import ambient_intelligence.logic.UserService;
