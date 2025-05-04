@@ -38,12 +38,11 @@ public class ObjectLogicImpl implements ObjectService {
         IdGeneratorEntity idEntity =
                 this.idGenerator.save(new IdGeneratorEntity());
         object.setId(new ObjectId(idEntity.getId().toString(), conf.getSystemId()));
+        object.getCreatedBy().getUserId().setSystemID(conf.getSystemId());
         this.idGenerator.delete(idEntity);
 
         ObjectEntity entity = object.toEntity();
-        entity.getCreatedBy().setSystemID(conf.getSystemId());
         entity.setCreationTimestamp(new Date());
-
         validateObject(entity);
 
         //TODO: replace stub with system objects in the next sprint

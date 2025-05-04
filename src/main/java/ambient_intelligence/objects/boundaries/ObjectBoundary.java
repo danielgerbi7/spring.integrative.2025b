@@ -5,7 +5,8 @@ import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.entities.ObjectStatus;
 import ambient_intelligence.objects.entities.ObjectType;
-import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.objects.logic.ObjectHelper;
+import ambient_intelligence.users.logic.UserHelper;
 
 import java.util.Date;
 import java.util.Map;
@@ -17,7 +18,7 @@ public class ObjectBoundary {
     private ObjectStatus status;
     private Boolean active;
     private Date creationTimestamp;
-    private UserId createdBy;
+    private UserIdBoundary createdBy;
     private Map<String, Object> objectDetails;
 
     public ObjectBoundary() {
@@ -25,15 +26,15 @@ public class ObjectBoundary {
 
     public ObjectBoundary(ObjectEntity entity){
 
-        if (entity.getId() != null) {
+//        if (entity.getId() != null) {
+//            String[] objectId = entity.getId().split("-");
+//            if(objectId.length >= 2)
+//                this.id = new ObjectId(objectId[0], objectId[1]);
+//        }else {
+//            this.id = new ObjectId(null);
+//        }
 
-            String[] objectId = entity.getId().split("-");
-            if(objectId.length >= 2)
-                this.id = new ObjectId(objectId[0], objectId[1]);
-        }else {
-            this.id = new ObjectId(null);
-        }
-
+        this.id = ObjectHelper.StringToObjectID(entity.getId());
         this.type = entity.getType();
         this.alias = entity.getAlias();
         this.status = entity.getStatus();
@@ -41,9 +42,9 @@ public class ObjectBoundary {
         this.creationTimestamp = entity.getCreationTimestamp();
 
         if (entity.getCreatedBy() != null) {
-            this.createdBy = entity.getCreatedBy();
+            this.createdBy = new UserIdBoundary(UserHelper.getUserIdFromString(entity.getCreatedBy()));
         }else{
-            this.createdBy = new UserId(null);
+            this.createdBy = new UserIdBoundary();
         }
 
         this.objectDetails = entity.getObjectDetails();
@@ -102,11 +103,11 @@ public class ObjectBoundary {
         this.creationTimestamp = creationTimestamp;
     }
 
-    public UserId getCreatedBy() {
+    public UserIdBoundary getCreatedBy() {
         return createdBy;
     }
 
-    public void setCreatedBy(UserId createdBy) {
+    public void setCreatedBy(UserIdBoundary createdBy) {
         this.createdBy = createdBy;
     }
 
@@ -134,9 +135,9 @@ public class ObjectBoundary {
         entity.setCreationTimestamp(this.creationTimestamp);
 
         if (this.createdBy != null) {
-            entity.setCreatedBy(this.getCreatedBy());
+            entity.setCreatedBy(this.getCreatedBy().toString());
         }else{
-            entity.setCreatedBy(new UserId(null));
+            entity.setCreatedBy("");
         }
 
         entity.setObjectDetails(this.objectDetails);

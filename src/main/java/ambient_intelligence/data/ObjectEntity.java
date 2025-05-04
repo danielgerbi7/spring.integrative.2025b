@@ -2,7 +2,6 @@ package ambient_intelligence.data;
 
 import ambient_intelligence.objects.entities.ObjectStatus;
 import ambient_intelligence.objects.entities.ObjectType;
-import ambient_intelligence.users.entities.UserId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -20,7 +19,7 @@ public class ObjectEntity {
     private ObjectStatus status;
     private Boolean active;
     @Transient private Date creationTimestamp;
-    @Transient private UserId createdBy; //TODO add relation to user
+    private String createdBy; //TODO add relation to user
     @Transient private Map<String, Object> objectDetails;
 
     public ObjectEntity() {
@@ -74,11 +73,11 @@ public class ObjectEntity {
         this.creationTimestamp = creationTimestamp;
     }
 
-    public UserId getCreatedBy() {
+    public String getCreatedBy() {
         return createdBy;
     }
 
-    public void setCreatedBy(UserId createdBy) {
+    public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 

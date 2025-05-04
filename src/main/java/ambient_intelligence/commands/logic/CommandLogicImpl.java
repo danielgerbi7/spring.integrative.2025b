@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class CommandLogicImpl implements CommandService {
@@ -35,15 +34,13 @@ public class CommandLogicImpl implements CommandService {
         IdGeneratorEntity idEntity =
                 this.idGenerator.save(new IdGeneratorEntity());
         command.setId(new CommandId(idEntity.getId().toString(), conf.getSystemId()));
+        command.getTargetObject().getId().setSystemID(conf.getSystemId());
+        command.getInvokedBy().getUserId().setSystemID(conf.getSystemId());
         this.idGenerator.delete(idEntity);
 
         CommandEntity entity = command.toEntity();
-        entity.getTargetObject().setSystemID(conf.getSystemId());
-        entity.getInvokedBy().setSystemID(conf.getSystemId());
         entity.setInvocationTimestamp(new Date());
-
         validateCommand(command);
-
         commandCrud.save(entity);
 
         //TODO execute command
@@ -79,7 +76,7 @@ public class CommandLogicImpl implements CommandService {
             throw new RuntimeException("Must have a command");
         }
 
-        if (!UserHelper.isEmailValid(command.getInvokedBy())) {
+        if (!UserHelper.isEmailValid(command.getInvokedBy().getUserId())) {
             throw new RuntimeException("User should have a valid email");
         }
 
@@ -87,7 +84,7 @@ public class CommandLogicImpl implements CommandService {
             throw new RuntimeException("Target object cannot be null");
         }
 
-        if (command.getTargetObject().getObjectId() == null) {
+        if (command.getTargetObject().getId() == null) {
             throw new RuntimeException("Object id cannot be null");
         }
 

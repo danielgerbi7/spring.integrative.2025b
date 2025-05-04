@@ -1,7 +1,5 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.objects.entities.ObjectId;
-import ambient_intelligence.users.entities.UserId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -16,8 +14,8 @@ public class CommandEntity {
     @Id private String id;
     private String command;
     private Date invocationTimestamp;
-    @Transient private ObjectId targetObject;
-    @Transient private UserId invokedBy;
+    private String targetObject;
+    private String invokedBy;
     @Transient private Map<String, Object> commandAttributes;
 
     public CommandEntity() {
@@ -39,11 +37,11 @@ public class CommandEntity {
         this.command = command;
     }
 
-    public ObjectId getTargetObject() {
+    public String getTargetObject() {
         return targetObject;
     }
 
-    public void setTargetObject(ObjectId targetObject) {
+    public void setTargetObject(String targetObject) {
         this.targetObject = targetObject;
     }
 
@@ -55,11 +53,11 @@ public class CommandEntity {
         this.invocationTimestamp = invocationTimestamp;
     }
 
-    public UserId getInvokedBy() {
+    public String getInvokedBy() {
         return invokedBy;
     }
 
-    public void setInvokedBy(UserId invokedBy) {
+    public void setInvokedBy(String invokedBy) {
         this.invokedBy = invokedBy;
     }
 

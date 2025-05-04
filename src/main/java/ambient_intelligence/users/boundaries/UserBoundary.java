@@ -7,9 +7,9 @@ import ambient_intelligence.users.logic.UserHelper;
 
 public class UserBoundary {
     private UserId userId;
+    private RoleType role;
     private String username;
     private String avatar;
-    private RoleType role;
 
     public UserBoundary() {
     }
@@ -17,14 +17,7 @@ public class UserBoundary {
     public UserBoundary(UserEntity entity){
 
         if (entity.getUserId() != null) {
-
             this.userId = UserHelper.getUserIdFromString(entity.getUserId());
-//            String[] arr = entity.getUserId().split("-");
-//            if (arr.length == 2) {
-//                this.userId = new UserId(arr[0], arr[1]);
-//            } else {
-//                this.userId = new UserId(arr[0]);
-//            }
         }else {
             this.userId = new UserId(null);
         }
