@@ -14,6 +14,11 @@ public class CommandId {
         this.commandId = commandId;
     }
 
+    public CommandId(String systemID, String commandId) {
+        this.systemID = systemID;
+        this.commandId = commandId;
+    }
+
     public String getCommandId() {
         return commandId;
     }
