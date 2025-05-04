@@ -37,8 +37,6 @@ public class CommandLogicImpl implements CommandService {
         this.idGenerator.delete(idEntity);
         
         CommandEntity entity = command.toEntity();
-//        entity.setId(idEntity.getId().toString());
-
         entity.getTargetObject().setSystemID(conf.getSystemId());
         entity.getInvokedBy().setSystemID(conf.getSystemId());
         entity.setInvocationTimestamp(new Date());
