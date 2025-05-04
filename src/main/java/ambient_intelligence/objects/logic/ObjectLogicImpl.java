@@ -6,9 +6,7 @@ import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.logic.ObjectService;
 import ambient_intelligence.messages.interfaces.IdGeneratorEntityCrud;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
-import ambient_intelligence.objects.entities.AbnormalEvent;
 import ambient_intelligence.objects.entities.ObjectId;
-import ambient_intelligence.objects.entities.ObjectType;
 import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.error.ObjectNotFoundException;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
@@ -16,7 +14,10 @@ import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ObjectLogicImpl implements ObjectService {
@@ -45,11 +46,10 @@ public class ObjectLogicImpl implements ObjectService {
         entity.setCreationTimestamp(new Date());
         validateObject(entity);
 
-        //TODO: replace stub with system objects in the next sprint
-        switch(entity.getType()){
-            case ABNORMAL_EVENT -> entity.setObjectDetails(Map.of(ObjectType.ABNORMAL_EVENT.name(), new AbnormalEvent()));
-            //default -> throw new IllegalStateException("Unexpected value: " + entity.getType());
-        }
+//        switch(entity.getType()){
+//            case ABNORMAL_EVENT -> entity.setObjectDetails(Map.of(ObjectType.ABNORMAL_EVENT.name(), new AbnormalEvent()));
+//            //default -> throw new IllegalStateException("Unexpected value: " + entity.getType());
+//        }
 
         entity = objectCrud.save(entity);
 

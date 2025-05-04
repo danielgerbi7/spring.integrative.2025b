@@ -1,7 +1,5 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.objects.entities.ObjectStatus;
-import ambient_intelligence.objects.entities.ObjectType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -14,9 +12,9 @@ import java.util.Map;
 @Table(name = "objects")
 public class ObjectEntity {
     @Id private String id;
-    private ObjectType type;
+    private String type;
     private String alias;
-    private ObjectStatus status;
+    private String status;
     private Boolean active;
     @Transient private Date creationTimestamp;
     private String createdBy; //TODO add relation to user
@@ -33,11 +31,11 @@ public class ObjectEntity {
         this.id = id;
     }
 
-    public ObjectType getType() {
+    public String getType() {
         return type;
     }
 
-    public void setType(ObjectType type) {
+    public void setType(String type) {
         this.type = type;
     }
 
@@ -49,11 +47,11 @@ public class ObjectEntity {
         this.alias = alias;
     }
 
-    public ObjectStatus getStatus() {
+    public String getStatus() {
         return status;
     }
 
-    public void setStatus(ObjectStatus status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 

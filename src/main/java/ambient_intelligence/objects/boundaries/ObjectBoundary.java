@@ -3,8 +3,6 @@ package ambient_intelligence.objects.boundaries;
 
 import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.objects.entities.ObjectId;
-import ambient_intelligence.objects.entities.ObjectStatus;
-import ambient_intelligence.objects.entities.ObjectType;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.logic.UserHelper;
 
@@ -13,9 +11,9 @@ import java.util.Map;
 
 public class ObjectBoundary {
     private ObjectId id;
-    private ObjectType type;
+    private String type;
     private String alias;
-    private ObjectStatus status;
+    private String status;
     private Boolean active;
     private Date creationTimestamp;
     private UserIdBoundary createdBy;
@@ -25,14 +23,6 @@ public class ObjectBoundary {
     }
 
     public ObjectBoundary(ObjectEntity entity){
-
-//        if (entity.getId() != null) {
-//            String[] objectId = entity.getId().split("-");
-//            if(objectId.length >= 2)
-//                this.id = new ObjectId(objectId[0], objectId[1]);
-//        }else {
-//            this.id = new ObjectId(null);
-//        }
 
         this.id = ObjectHelper.StringToObjectID(entity.getId());
         this.type = entity.getType();
@@ -50,7 +40,7 @@ public class ObjectBoundary {
         this.objectDetails = entity.getObjectDetails();
     }
 
-    public ObjectBoundary(String alias, ObjectType type) {
+    public ObjectBoundary(String alias, String type) {
         this.alias = alias;
         this.type = type;
     }
@@ -63,11 +53,11 @@ public class ObjectBoundary {
         this.id = id;
     }
 
-    public ObjectType getType() {
+    public String getType() {
         return type;
     }
 
-    public void setType(ObjectType type) {
+    public void setType(String type) {
         this.type = type;
     }
 
@@ -79,11 +69,11 @@ public class ObjectBoundary {
         this.alias = alias;
     }
 
-    public ObjectStatus getStatus() {
+    public String getStatus() {
         return status;
     }
 
-    public void setStatus(ObjectStatus status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
