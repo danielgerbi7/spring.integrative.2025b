@@ -88,7 +88,7 @@ public class ObjectLogicImpl implements ObjectService {
         }
 
         if(update.getType() != null){
-            //do nothing
+            exiting.setType(update.getType());
         }
 
         if(update.getAlias() != null){

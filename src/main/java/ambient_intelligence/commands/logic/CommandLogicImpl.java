@@ -8,6 +8,8 @@ import ambient_intelligence.data.CommandEntity;
 import ambient_intelligence.data.IdGeneratorEntity;
 import ambient_intelligence.logic.CommandService;
 import ambient_intelligence.messages.interfaces.IdGeneratorEntityCrud;
+import ambient_intelligence.objects.error.InvalidObjectException;
+import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,13 +36,12 @@ public class CommandLogicImpl implements CommandService {
         IdGeneratorEntity idEntity =
                 this.idGenerator.save(new IdGeneratorEntity());
         command.setId(new CommandId(idEntity.getId().toString(), conf.getSystemId()));
-        command.getTargetObject().getId().setSystemID(conf.getSystemId());
         command.getInvokedBy().getUserId().setSystemID(conf.getSystemId());
         this.idGenerator.delete(idEntity);
+        validateCommand(command);
 
         CommandEntity entity = command.toEntity();
         entity.setInvocationTimestamp(new Date());
-        validateCommand(command);
         commandCrud.save(entity);
 
         //TODO execute command
@@ -68,26 +69,23 @@ public class CommandLogicImpl implements CommandService {
 
     private void validateCommand(CommandBoundary command) {
 
-        if (command.getInvokedBy() == null) {
-            throw new RuntimeException("Invoking user cannot be null");
-        }
-
         if (command.getCommand() == null) {
-            throw new RuntimeException("Must have a command");
+            throw new InvalidObjectException("Must have a command");
         }
 
-        if (!UserHelper.isEmailValid(command.getInvokedBy().getUserId())) {
-            throw new RuntimeException("User should have a valid email");
+        if (command.getInvokedBy() == null || command.getInvokedBy().getUserId() == null) {
+            throw new InvalidObjectException("Invoking user cannot be null");
+        }
+        else if (!UserHelper.isEmailValid(command.getInvokedBy().getUserId())) {
+            throw new InvalidObjectException("User should have a valid email");
         }
 
-        if (command.getTargetObject() == null) {
-            throw new RuntimeException("Target object cannot be null");
+        if (command.getTargetObject() == null || command.getTargetObject().getId() == null) {
+            throw new InvalidObjectException("Target object cannot be null");
         }
-
-        if (command.getTargetObject().getId() == null) {
-            throw new RuntimeException("Object id cannot be null");
+        else if (!ObjectHelper.isValidObject(command.getTargetObject().getId()))
+        {
+            throw new InvalidObjectException("Object id and System Id cannot be null");
         }
-
-
     }
 }

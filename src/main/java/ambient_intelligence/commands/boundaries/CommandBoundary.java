@@ -3,6 +3,7 @@ package ambient_intelligence.commands.boundaries;
 import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.data.CommandEntity;
 import ambient_intelligence.objects.boundaries.UserIdBoundary;
+import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.logic.UserHelper;
@@ -94,25 +95,35 @@ public class CommandBoundary {
     public CommandEntity toEntity() {
         CommandEntity rv = new CommandEntity();
         rv.setCommand(this.getCommand());
-        rv.setTargetObject(this.getTargetObject().toString());
+
         rv.setInvocationTimestamp(this.getInvocationTimestamp());
         rv.setCommandAttributes(this.getCommandAttributes());
+
 
         if (this.getId() != null) {
             String commandId = this.getId().toString();
             rv.setId(commandId);
         }
         else {
-
-            rv.setId(" ");
+            rv.setId(" "); //ok for new commands
         }
 
-        if (this.getInvokedBy() != null) {
+        if (this.getTargetObject() != null && this.getTargetObject().getId() != null){
+            rv.setTargetObject(this.getTargetObject().toString());
+        }
+        else
+        {
+            throw new InvalidObjectException("Target ObjectId cannot be null");
+        }
+
+        if (this.getInvokedBy() != null && this.getInvokedBy().getUserId() != null) {
             rv.setInvokedBy(this.getInvokedBy().toString());
         }
-        else {
-            rv.setInvokedBy("");
+        else
+        {
+            throw new InvalidObjectException("Invoking user cannot be null");
         }
+
         return rv;
     }
 

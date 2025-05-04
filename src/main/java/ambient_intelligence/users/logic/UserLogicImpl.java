@@ -3,9 +3,9 @@ package ambient_intelligence.users.logic;
 import ambient_intelligence.SystemConfig;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.UserService;
-import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.interfaces.UserCrud;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -89,7 +89,7 @@ public class UserLogicImpl implements UserService {
         }
 
         if(update.getRole() != null){
-            //do nothing
+            exiting.setRole(update.getRole());
         }
 
         if(update.getAvatar() != null){

@@ -10,4 +10,8 @@ public class ObjectHelper {
             return new ObjectId(objectId[0], objectId[1]);
         return new ObjectId(null);
     }
+
+    public static boolean isValidObject(ObjectId id) {
+        return id.getObjectId() != null && id.getSystemID() != null;
+    }
 }
