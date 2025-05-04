@@ -10,6 +10,8 @@ import ambient_intelligence.users.interfaces.UserCrud;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -36,6 +38,23 @@ public class UserLogicImpl implements UserService {
         return new UserBoundary(entity);
     }
 
+    @Transactional
+    @Override
+    public void deleteAllUsers() {
+        userCrud.deleteAll();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<UserBoundary> getAllUsers() {
+        Iterable<UserEntity> it = userCrud.findAll();
+
+        List<UserBoundary> rv = new ArrayList<>();
+        for (UserEntity ent : it) {
+            rv.add(new UserBoundary(ent));
+        }
+        return rv;
+    }
 
 
     private void validateUser(UserEntity user) {
@@ -92,6 +111,7 @@ public class UserLogicImpl implements UserService {
         return entity
                 .map(UserBoundary::new);
     }
+
 }
 
 

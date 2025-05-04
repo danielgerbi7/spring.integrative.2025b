@@ -8,6 +8,7 @@ import ambient_intelligence.logic.CommandService;
 import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
@@ -45,13 +46,19 @@ public class CommandLogicImpl implements CommandService {
 
     @Override
     public void deleteAllCommands() {
-        //todo
+        commandCrud.deleteAll();
     }
 
     //todo
     @Override
     public List<CommandBoundary> getAllCommandsHistory() {
-        return List.of();
+        Iterable<CommandEntity> it = commandCrud.findAll();
+
+        List<CommandBoundary> rv = new ArrayList<>();
+        for (CommandEntity ent : it) {
+            rv.add(new CommandBoundary(ent));
+        }
+        return rv;
     }
 
     private void validateCommand(CommandBoundary command) {
