@@ -13,10 +13,11 @@ public class ObjectEntity {
     private String alias;
     private String status;
     private Boolean active;
-    @Temporal(TemporalType.DATE)
+    @Temporal(TemporalType.TIMESTAMP)
     private Date creationTimestamp;
     private String createdBy;
-    @Transient private Map<String, Object> objectDetails;
+    @Lob @Convert(converter = MapToJsonConverter.class)
+    private Map<String, Object> objectDetails;
 
     public ObjectEntity() {
     }

@@ -7,6 +7,8 @@ public class CommandId {
 
     private String systemID;
 
+    public CommandId(){}
+
     public CommandId(String commandId) {
         this.commandId = commandId;
     }
@@ -34,10 +36,7 @@ public class CommandId {
 
     @Override
     public String toString() {
-        return "{" +
-                "CommandId='" + commandId +
-                ", systemID='" + systemID +
-                '}';
+        return commandId+"-"+systemID;
     }
 
     @Override

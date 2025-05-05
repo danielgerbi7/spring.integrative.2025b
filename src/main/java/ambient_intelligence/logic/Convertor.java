@@ -1,6 +1,6 @@
 package ambient_intelligence.logic;
 
 public interface Convertor<E,B>{
-    public E toEntity (B boundary);
-    public B fromEntity (E entity);
+    E toEntity (B boundary);
+    B fromEntity (E entity);
 }

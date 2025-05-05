@@ -14,7 +14,8 @@ public class CommandEntity {
     private Date invocationTimestamp;
     private String targetObject;
     private String invokedBy;
-    @Transient private Map<String, Object> commandAttributes;
+    @Lob @Convert(converter = MapToJsonConverter.class)
+    private Map<String, Object> commandAttributes;
 
     public CommandEntity() {
     }
