@@ -1,6 +1,5 @@
 package ambient_intelligence.commands.logic;
 
-import ambient_intelligence.SystemConfig;
 import ambient_intelligence.commands.boundaries.CommandBoundary;
 import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.commands.interfaces.CommandCrud;
@@ -11,6 +10,8 @@ import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.interfaces.IdGeneratorEntityCrud;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.logic.UserHelper;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,21 +23,31 @@ import java.util.List;
 public class CommandLogicImpl implements CommandService {
     private CommandCrud commandCrud;
     private IdGeneratorEntityCrud idGenerator;
-    private SystemConfig conf;
+    private String sysId;
 
-    public CommandLogicImpl(CommandCrud commandCrud, IdGeneratorEntityCrud idGenerator, SystemConfig conf) {
+    public CommandLogicImpl(CommandCrud commandCrud, IdGeneratorEntityCrud idGenerator) {
         this.commandCrud = commandCrud;
         this.idGenerator = idGenerator;
-        this.conf = conf;
     }
+
+    @Value("${spring.application.name:default}")
+    public void setSysId(String sysId) {
+        this.sysId = sysId;
+    }
+
+    @PostConstruct
+    public void init(){
+        System.err.println("*** CommandLogic loaded with: " + sysId);
+    }
+
     @Transactional
     @Override
     public List<Object> invokeCommand(CommandBoundary command) {
 
         IdGeneratorEntity idEntity =
                 this.idGenerator.save(new IdGeneratorEntity());
-        command.setId(new CommandId(idEntity.getId().toString(), conf.getSystemId()));
-        command.getInvokedBy().getUserId().setSystemID(conf.getSystemId());
+        command.setId(new CommandId(idEntity.getId().toString(), sysId));
+        command.getInvokedBy().getUserId().setSystemID(sysId);
         this.idGenerator.delete(idEntity);
         validateCommand(command);
 

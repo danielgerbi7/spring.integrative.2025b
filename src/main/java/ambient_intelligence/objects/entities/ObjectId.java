@@ -1,13 +1,10 @@
 package ambient_intelligence.objects.entities;
 
-import org.springframework.beans.factory.annotation.Value;
-
 import java.util.Objects;
 
 public class ObjectId {
     private String objectId;
 
-    @Value("${spring.application.name}")
     private String systemID;
 
     public ObjectId(){

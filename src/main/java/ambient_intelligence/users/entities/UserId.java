@@ -1,13 +1,10 @@
 package ambient_intelligence.users.entities;
 
-import org.springframework.beans.factory.annotation.Value;
-
 import java.util.Objects;
 
 public class UserId {
     private String email;
 
-    @Value("${spring.application.name}")
     private String systemID;
 
     public UserId(){

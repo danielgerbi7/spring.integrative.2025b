@@ -1,13 +1,10 @@
 package ambient_intelligence.commands.entities;
 
-import org.springframework.beans.factory.annotation.Value;
-
 import java.util.Objects;
 
 public class CommandId {
     private String commandId;
 
-    @Value("${spring.application.name}")
     private String systemID;
 
     public CommandId(String commandId) {

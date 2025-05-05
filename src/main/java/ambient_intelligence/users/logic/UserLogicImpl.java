@@ -1,6 +1,5 @@
 package ambient_intelligence.users.logic;
 
-import ambient_intelligence.SystemConfig;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
@@ -8,6 +7,8 @@ import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.error.UserNotFoundException;
 import ambient_intelligence.users.interfaces.UserCrud;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,18 +19,27 @@ import java.util.Optional;
 @Service
 public class UserLogicImpl implements UserService {
     private UserCrud userCrud;
-    private SystemConfig conf;
+    private String sysId;
 
-    public UserLogicImpl(UserCrud userCrud, SystemConfig conf) {
+    public UserLogicImpl(UserCrud userCrud) {
         this.userCrud = userCrud;
-        this.conf = conf;
+    }
+
+    @Value("${spring.application.name:default}")
+    public void setSysId(String sysId) {
+        this.sysId = sysId;
+    }
+
+    @PostConstruct
+    public void init(){
+        System.err.println("*** UserLogic loaded with: " + sysId);
     }
 
     @Override
     @Transactional
     public UserBoundary createUser(UserBoundary user) {
 
-        user.getUserId().setSystemID(conf.getSystemId());
+        user.getUserId().setSystemID(sysId);
         UserEntity entity = user.toEntity();
 
         validateUser(entity);

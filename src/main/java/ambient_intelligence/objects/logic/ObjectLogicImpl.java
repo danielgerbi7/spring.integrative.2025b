@@ -1,6 +1,5 @@
 package ambient_intelligence.objects.logic;
 
-import ambient_intelligence.SystemConfig;
 import ambient_intelligence.data.IdGeneratorEntity;
 import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.logic.ObjectService;
@@ -11,6 +10,8 @@ import ambient_intelligence.objects.error.ObjectNotFoundException;
 import ambient_intelligence.objects.interfaces.IdGeneratorEntityCrud;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.users.logic.UserHelper;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,14 +24,22 @@ import java.util.Optional;
 public class ObjectLogicImpl implements ObjectService {
     private IdGeneratorEntityCrud idGenerator;
     private ObjectCrud objectCrud;
-    private SystemConfig conf;
+    private String sysId;
 
-    public ObjectLogicImpl(ObjectCrud objectCrud, IdGeneratorEntityCrud idGenerator, SystemConfig conf) {
+    public ObjectLogicImpl(ObjectCrud objectCrud, IdGeneratorEntityCrud idGenerator) {
         this.objectCrud = objectCrud;
-        this.conf = conf;
         this.idGenerator = idGenerator;
     }
 
+    @Value("${spring.application.name:default}")
+    public void setSysId(String sysId) {
+        this.sysId = sysId;
+    }
+
+    @PostConstruct
+    public void init(){
+        System.err.println("*** ObjectLogic loaded with: " + sysId);
+    }
 
     @Transactional
     @Override
@@ -38,8 +47,8 @@ public class ObjectLogicImpl implements ObjectService {
 
         IdGeneratorEntity idEntity =
                 this.idGenerator.save(new IdGeneratorEntity());
-        object.setId(new ObjectId(idEntity.getId().toString(), conf.getSystemId()));
-        object.getCreatedBy().getUserId().setSystemID(conf.getSystemId());
+        object.setId(new ObjectId(idEntity.getId().toString(), sysId));
+        object.getCreatedBy().getUserId().setSystemID(sysId);
         this.idGenerator.delete(idEntity);
 
         ObjectEntity entity = object.toEntity();
