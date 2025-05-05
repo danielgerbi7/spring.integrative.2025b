@@ -158,20 +158,40 @@ public class ObjectLogicImpl implements ObjectService {
     @Transactional
     @Override
     public void bindObject(String parentSystemID, String parentObjectId, String childSystemID, String childObjectId) {
-        //TODO
+        ObjectEntity child = objectCrud.findById(new ObjectId(childObjectId, childSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find child object with id: " + childObjectId + "-" + childSystemID));
+
+        ObjectEntity parent = objectCrud.findById(new ObjectId(parentObjectId, parentSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId + "-" + parentSystemID));
+
+        child.setParent(parent);
+        objectCrud.save(child);
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId) {
-        //TODO
-        return List.of();
+        objectCrud.findById(new ObjectId(parentObjectId, parentSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId + "-" + parentSystemID));
+
+        return objectCrud
+                .findAllByParent_id(new ObjectId(parentObjectId, parentSystemID).toString())
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> getParents(String childSystemID, String childObjectId) {
-        //TODO
-        return List.of();
+        ObjectEntity child = objectCrud.findById(new ObjectId(childObjectId, childSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find child object with id: " + childObjectId + "-" + childSystemID));
+
+        ObjectEntity parent = child.getParent();
+
+        if (parent != null)
+            return List.of(convertor.fromEntity(child.getParent()));
+        else
+            return List.of();
     }
 }

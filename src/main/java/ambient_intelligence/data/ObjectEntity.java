@@ -19,7 +19,18 @@ public class ObjectEntity {
     @Lob @Convert(converter = MapToJsonConverter.class)
     private Map<String, Object> objectDetails;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    private ObjectEntity parent;
+
     public ObjectEntity() {
+    }
+
+    public ObjectEntity getParent() {
+        return parent;
+    }
+
+    public void setParent(ObjectEntity parent) {
+        this.parent = parent;
     }
 
     public String getId() {
@@ -89,14 +100,15 @@ public class ObjectEntity {
     @Override
     public String toString() {
         return "{" +
-                "id=" + id +
-                ", type=" + type +
+                "id='" + id +
+                ", type='" + type +
                 ", alias='" + alias +
-                ", status=" + status +
+                ", status='" + status +
                 ", active=" + active +
                 ", creationTimestamp=" + creationTimestamp +
-                ", createdBy=" + createdBy +
+                ", createdBy='" + createdBy +
                 ", objectDetails=" + objectDetails +
+                ", parent=" + parent +
                 '}';
     }
 }
