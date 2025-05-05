@@ -1,10 +1,7 @@
 package ambient_intelligence.objects.boundaries;
 
 
-import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.objects.entities.ObjectId;
-import ambient_intelligence.objects.logic.ObjectHelper;
-import ambient_intelligence.users.logic.UserHelper;
 
 import java.util.Date;
 import java.util.Map;
@@ -20,24 +17,6 @@ public class ObjectBoundary {
     private Map<String, Object> objectDetails;
 
     public ObjectBoundary() {
-    }
-
-    public ObjectBoundary(ObjectEntity entity){
-
-        this.id = ObjectHelper.StringToObjectID(entity.getId());
-        this.type = entity.getType();
-        this.alias = entity.getAlias();
-        this.status = entity.getStatus();
-        this.active = entity.getActive();
-        this.creationTimestamp = entity.getCreationTimestamp();
-
-        if (entity.getCreatedBy() != null) {
-            this.createdBy = new UserIdBoundary(UserHelper.getUserIdFromString(entity.getCreatedBy()));
-        }else{
-            this.createdBy = new UserIdBoundary();
-        }
-
-        this.objectDetails = entity.getObjectDetails();
     }
 
     public ObjectBoundary(String alias, String type) {
@@ -107,31 +86,6 @@ public class ObjectBoundary {
 
     public void setObjectDetails(Map<String, Object> objectDetails) {
         this.objectDetails = objectDetails;
-    }
-
-    public ObjectEntity toEntity(){
-        ObjectEntity entity = new ObjectEntity();
-
-        if (this.getId() != null) {
-            entity.setId(this.id.toString());
-        } else {
-            entity.setId("");
-        }
-
-        entity.setType(this.type);
-        entity.setAlias(this.alias);
-        entity.setStatus(this.status);
-        entity.setActive(this.active);
-        entity.setCreationTimestamp(this.creationTimestamp);
-
-        if (this.createdBy != null) {
-            entity.setCreatedBy(this.getCreatedBy().toString());
-        }else{
-            entity.setCreatedBy("");
-        }
-
-        entity.setObjectDetails(this.objectDetails);
-        return entity;
     }
 
     @Override

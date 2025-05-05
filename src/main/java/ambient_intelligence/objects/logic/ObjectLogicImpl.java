@@ -3,6 +3,7 @@ package ambient_intelligence.objects.logic;
 import ambient_intelligence.data.IdGeneratorEntity;
 import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.logic.ObjectService;
+import ambient_intelligence.objects.ObjectConvertor;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
 import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.error.InvalidObjectException;
@@ -24,11 +25,13 @@ import java.util.Optional;
 public class ObjectLogicImpl implements ObjectService {
     private IdGeneratorEntityCrud idGenerator;
     private ObjectCrud objectCrud;
+    private ObjectConvertor convertor;
     private String sysId;
 
-    public ObjectLogicImpl(ObjectCrud objectCrud, IdGeneratorEntityCrud idGenerator) {
+    public ObjectLogicImpl(ObjectCrud objectCrud, IdGeneratorEntityCrud idGenerator, ObjectConvertor objectConvertor) {
         this.objectCrud = objectCrud;
         this.idGenerator = idGenerator;
+        this.convertor = objectConvertor;
     }
 
     @Value("${spring.application.name:default}")
@@ -51,7 +54,7 @@ public class ObjectLogicImpl implements ObjectService {
         object.getCreatedBy().getUserId().setSystemID(sysId);
         this.idGenerator.delete(idEntity);
 
-        ObjectEntity entity = object.toEntity();
+        ObjectEntity entity = convertor.toEntity(object);
         entity.setCreationTimestamp(new Date());
         validateObject(entity);
 
@@ -62,7 +65,7 @@ public class ObjectLogicImpl implements ObjectService {
 
         entity = objectCrud.save(entity);
 
-        return new ObjectBoundary(entity);
+        return convertor.fromEntity(entity);
     }
 
 
@@ -131,7 +134,7 @@ public class ObjectLogicImpl implements ObjectService {
     @Override
     public Optional<ObjectBoundary> getSpecificObject(String systemID, String objectId) {
         Optional<ObjectEntity> entity = objectCrud.findById(new ObjectId(objectId, systemID).toString());
-        return entity.map(ObjectBoundary::new);
+        return entity.map(convertor::fromEntity);
     }
 
     @Transactional(readOnly = true)
@@ -141,7 +144,7 @@ public class ObjectLogicImpl implements ObjectService {
 
         List<ObjectBoundary> rv = new ArrayList<>();
         for (ObjectEntity ent : it) {
-            rv.add(new ObjectBoundary(ent));
+            rv.add(convertor.fromEntity(ent));
         }
         return rv;
     }

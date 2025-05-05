@@ -1,9 +1,6 @@
 package ambient_intelligence.data;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import java.util.Date;
 import java.util.Map;
@@ -16,8 +13,9 @@ public class ObjectEntity {
     private String alias;
     private String status;
     private Boolean active;
-    @Transient private Date creationTimestamp;
-    private String createdBy; //TODO add relation to user
+    @Temporal(TemporalType.DATE)
+    private Date creationTimestamp;
+    private String createdBy;
     @Transient private Map<String, Object> objectDetails;
 
     public ObjectEntity() {

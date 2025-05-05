@@ -1,9 +1,6 @@
 package ambient_intelligence.data;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import java.util.Date;
 import java.util.Map;
@@ -13,6 +10,7 @@ import java.util.Map;
 public class CommandEntity {
     @Id private String id;
     private String command;
+    @Temporal(TemporalType.TIMESTAMP)
     private Date invocationTimestamp;
     private String targetObject;
     private String invokedBy;
