@@ -5,7 +5,6 @@ import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.error.UserBadRequestException;
-import ambient_intelligence.users.error.UserNotFoundException;
 import ambient_intelligence.users.interfaces.UserCrud;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
@@ -93,7 +92,7 @@ public class UserLogicImpl implements UserService {
     public void updateUser(String systemID, String userEmail, UserBoundary update) {
         UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID).toString())
                 .orElseThrow(() ->
-                        new UserNotFoundException("No user to update with the email: " + userEmail + ", " + systemID));
+                        new UserBadRequestException("No user to update with the email: " + userEmail + ", " + systemID));
 
         if (update.getUserId() != null) {
             //do nothing
