@@ -2,8 +2,8 @@ package ambient_intelligence.users.controllers;
 
 
 import ambient_intelligence.logic.UserService;
-import ambient_intelligence.users.error.UserNotExistsException;
 import ambient_intelligence.users.boundaries.UserBoundary;
+import ambient_intelligence.users.error.UserNotFoundException;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,13 +32,13 @@ public class UserController {
 
 
         return userLogic.login(systemID, userEmail).orElseThrow(()
-                -> new UserNotExistsException("Could not find object by email/systemID: " + userEmail + "/" + systemID));
+                -> new UserNotFoundException("Could not find object by email/systemID: " + userEmail + "/" + systemID));
     }
 
     @PutMapping(path = "/{systemID}/{userEmail}",
             consumes = {MediaType.APPLICATION_JSON_VALUE})
     public void updateObject(@PathVariable("systemID") String systemID, @PathVariable("userEmail") String userEmail, @RequestBody UserBoundary forUpdate) {
-        System.err.println("**** updateObject " + systemID + userEmail+ forUpdate);
+        System.err.println("**** updateObject " + systemID + userEmail + forUpdate);
         userLogic.updateUser(systemID, userEmail, forUpdate);
     }
 
