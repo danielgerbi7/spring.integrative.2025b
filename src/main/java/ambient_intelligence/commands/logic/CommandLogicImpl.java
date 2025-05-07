@@ -1,5 +1,6 @@
 package ambient_intelligence.commands.logic;
 
+import ambient_intelligence.commands.CommandConvertor;
 import ambient_intelligence.commands.boundaries.CommandBoundary;
 import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.commands.interfaces.CommandCrud;
@@ -24,10 +25,12 @@ public class CommandLogicImpl implements CommandService {
     private CommandCrud commandCrud;
     private IdGeneratorEntityCrud idGenerator;
     private String sysId;
+    private CommandConvertor convertor;
 
-    public CommandLogicImpl(CommandCrud commandCrud, IdGeneratorEntityCrud idGenerator) {
+    public CommandLogicImpl(CommandCrud commandCrud, IdGeneratorEntityCrud idGenerator, CommandConvertor commandConvertor) {
         this.commandCrud = commandCrud;
         this.idGenerator = idGenerator;
+        this.convertor = commandConvertor;
     }
 
     @Value("${spring.application.name:default}")
@@ -51,12 +54,12 @@ public class CommandLogicImpl implements CommandService {
         this.idGenerator.delete(idEntity);
         validateCommand(command);
 
-        CommandEntity entity = command.toEntity();
+        CommandEntity entity = convertor.toEntity(command);
         entity.setInvocationTimestamp(new Date());
         commandCrud.save(entity);
 
         //TODO execute command
-        CommandBoundary rv = new CommandBoundary(entity);
+        CommandBoundary rv = convertor.fromEntity(entity);
         return List.of(rv);
     }
 
@@ -73,7 +76,7 @@ public class CommandLogicImpl implements CommandService {
 
         List<CommandBoundary> rv = new ArrayList<>();
         for (CommandEntity ent : it) {
-            rv.add(new CommandBoundary(ent));
+            rv.add(convertor.fromEntity(ent));
         }
         return rv;
     }
