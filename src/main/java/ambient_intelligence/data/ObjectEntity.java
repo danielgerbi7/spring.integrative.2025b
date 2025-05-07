@@ -1,9 +1,6 @@
 package ambient_intelligence.data;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 
 import java.util.Date;
 import java.util.Map;
@@ -16,11 +13,24 @@ public class ObjectEntity {
     private String alias;
     private String status;
     private Boolean active;
-    @Transient private Date creationTimestamp;
-    private String createdBy; //TODO add relation to user
-    @Transient private Map<String, Object> objectDetails;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date creationTimestamp;
+    private String createdBy;
+    @Lob @Convert(converter = MapToJsonConverter.class)
+    private Map<String, Object> objectDetails;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    private ObjectEntity parent;
 
     public ObjectEntity() {
+    }
+
+    public ObjectEntity getParent() {
+        return parent;
+    }
+
+    public void setParent(ObjectEntity parent) {
+        this.parent = parent;
     }
 
     public String getId() {
@@ -90,14 +100,15 @@ public class ObjectEntity {
     @Override
     public String toString() {
         return "{" +
-                "id=" + id +
-                ", type=" + type +
+                "id='" + id +
+                ", type='" + type +
                 ", alias='" + alias +
-                ", status=" + status +
+                ", status='" + status +
                 ", active=" + active +
                 ", creationTimestamp=" + creationTimestamp +
-                ", createdBy=" + createdBy +
+                ", createdBy='" + createdBy +
                 ", objectDetails=" + objectDetails +
+                ", parent=" + parent +
                 '}';
     }
 }
