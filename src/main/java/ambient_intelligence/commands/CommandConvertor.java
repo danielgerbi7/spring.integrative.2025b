@@ -9,6 +9,7 @@ import ambient_intelligence.objects.boundaries.UserIdBoundary;
 import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Component;
 
@@ -45,7 +46,7 @@ public class CommandConvertor implements Convertor<CommandEntity, CommandBoundar
         }
         else
         {
-            throw new InvalidObjectException("Invoking user cannot be null");
+            throw new UserBadRequestException("InvokedBy UserId cannot be null");
         }
 
         return rv;
