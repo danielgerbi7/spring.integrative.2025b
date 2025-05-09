@@ -1,22 +1,24 @@
 package ambient_intelligence.users.entities;
-
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public class UserId {
-    private String email;
+    // Email validation regex
+    private static final String EMAIL_REGEX = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(EMAIL_REGEX);
 
+    private String email;
     private String systemID;
 
-    public UserId(){
-
+    public UserId() {
     }
 
     public UserId(String email) {
-        this.email = email;
+        setEmail(email);
     }
 
     public UserId(String email, String systemID) {
-        this.email = email;
+        setEmail(email);
         this.systemID = systemID;
     }
 
@@ -25,6 +27,9 @@ public class UserId {
     }
 
     public void setEmail(String email) {
+        if (!isValidEmail(email)) {
+            throw new IllegalArgumentException("Invalid email format");
+        }
         this.email = email;
     }
 
@@ -34,6 +39,10 @@ public class UserId {
 
     public void setSystemID(String systemID) {
         this.systemID = systemID;
+    }
+
+    private boolean isValidEmail(String email) {
+        return email != null && EMAIL_PATTERN.matcher(email).matches();
     }
 
     @Override
