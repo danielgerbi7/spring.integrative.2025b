@@ -1,4 +1,6 @@
 package ambient_intelligence.users.entities;
+import ambient_intelligence.users.error.UserBadRequestException;
+
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -28,10 +30,11 @@ public class UserId {
 
     public void setEmail(String email) {
         if (!isValidEmail(email)) {
-            throw new IllegalArgumentException("Invalid email format");
+            throw new UserBadRequestException("Invalid email format: " + email);
         }
         this.email = email;
     }
+
 
     public String getSystemID() {
         return systemID;
