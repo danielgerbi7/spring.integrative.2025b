@@ -10,7 +10,6 @@ import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,9 +18,11 @@ import java.util.Optional;
 public class UserLogicImpl implements UserService {
     private UserCrud userCrud;
     private String sysId;
+    private UserConverter userConverter;
 
-    public UserLogicImpl(UserCrud userCrud) {
+    public UserLogicImpl(UserCrud userCrud , UserConverter userConverter) {
         this.userCrud = userCrud;
+        this.userConverter = userConverter;
     }
 
     @Value("${spring.application.name:default}")
@@ -39,13 +40,13 @@ public class UserLogicImpl implements UserService {
     public UserBoundary createUser(UserBoundary user) {
 
         user.getUserId().setSystemID(sysId);
-        UserEntity entity = user.toEntity();
+        UserEntity entity = userConverter.toEntity(user);
 
         validateUser(entity);
 
         entity = userCrud.save(entity);
 
-        return new UserBoundary(entity);
+        return userConverter.fromEntity(entity);
     }
 
     @Transactional
@@ -61,7 +62,7 @@ public class UserLogicImpl implements UserService {
 
         List<UserBoundary> rv = new ArrayList<>();
         for (UserEntity ent : it) {
-            rv.add(new UserBoundary(ent));
+            rv.add(userConverter.fromEntity(ent));
         }
         return rv;
     }
@@ -119,7 +120,7 @@ public class UserLogicImpl implements UserService {
         Optional<UserEntity> entity = userCrud.findById(new UserId(userEmail, systemId).toString());
 
         return entity
-                .map(UserBoundary::new);
+                .map(userConverter::fromEntity);
     }
 
 }

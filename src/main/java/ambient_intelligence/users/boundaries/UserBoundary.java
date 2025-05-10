@@ -14,20 +14,6 @@ public class UserBoundary {
     public UserBoundary() {
     }
 
-    public UserBoundary(UserEntity entity){
-
-        if (entity.getUserId() != null) {
-            this.userId = UserHelper.getUserIdFromString(entity.getUserId());
-        }else {
-            this.userId = new UserId(null);
-        }
-
-        this.role = entity.getRole();
-        this.username = entity.getUsername();
-        this.avatar = entity.getAvatar();
-
-    }
-
     public RoleType getRole() {
         return role;
     }
@@ -60,21 +46,6 @@ public class UserBoundary {
         this.userId = userId;
     }
 
-    public UserEntity toEntity(){
-        UserEntity entity = new UserEntity();
-
-        if (this.getUserId() != null) {
-            entity.setUserId(this.getUserId().toString());
-        } else {
-            entity.setUserId("");
-        }
-
-        entity.setRole(this.role);
-        entity.setUsername(this.username);
-        entity.setAvatar(this.avatar);
-
-        return entity;
-    }
 
     public String toString() {
         return "{userID=" + userId.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
