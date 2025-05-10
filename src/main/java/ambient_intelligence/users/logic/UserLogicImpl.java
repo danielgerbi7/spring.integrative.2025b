@@ -1,0 +1,130 @@
+package ambient_intelligence.users.logic;
+
+import ambient_intelligence.data.UserEntity;
+import ambient_intelligence.logic.UserService;
+import ambient_intelligence.users.boundaries.UserBoundary;
+import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.users.error.UserBadRequestException;
+import ambient_intelligence.users.interfaces.UserCrud;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UserLogicImpl implements UserService {
+    private UserCrud userCrud;
+    private String sysId;
+    private UserConverter userConverter;
+
+    public UserLogicImpl(UserCrud userCrud , UserConverter userConverter) {
+        this.userCrud = userCrud;
+        this.userConverter = userConverter;
+    }
+
+    @Value("${spring.application.name:default}")
+    public void setSysId(String sysId) {
+        this.sysId = sysId;
+    }
+
+    @PostConstruct
+    public void init(){
+        System.err.println("*** UserLogic loaded with: " + sysId);
+    }
+
+    @Override
+    @Transactional
+    public UserBoundary createUser(UserBoundary user) {
+
+        user.getUserId().setSystemID(sysId);
+        UserEntity entity = userConverter.toEntity(user);
+
+        validateUser(entity);
+
+        entity = userCrud.save(entity);
+
+        return userConverter.fromEntity(entity);
+    }
+
+    @Transactional
+    @Override
+    public void deleteAllUsers() {
+        userCrud.deleteAll();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<UserBoundary> getAllUsers() {
+        Iterable<UserEntity> it = userCrud.findAll();
+
+        List<UserBoundary> rv = new ArrayList<>();
+        for (UserEntity ent : it) {
+            rv.add(userConverter.fromEntity(ent));
+        }
+        return rv;
+    }
+
+
+    private void validateUser(UserEntity user) {
+        if(user.getUserId() == null) {
+            throw new UserBadRequestException("UserId cannot be null");
+        }
+
+        UserId userId = UserHelper.getUserIdFromString(user.getUserId());
+        if(!UserHelper.isEmailValid(userId)) {
+            throw new UserBadRequestException("User should have a valid email");
+        }
+
+        if(user.getUsername() == null) {
+            throw new UserBadRequestException("Username cannot be null");
+        }
+
+        if(user.getRole() == null) {
+            throw new UserBadRequestException("User role cannot be null");
+        }
+
+    }
+
+    @Override
+    @Transactional
+    public void updateUser(String systemID, String userEmail, UserBoundary update) {
+        UserEntity exiting = userCrud.findById(new UserId(userEmail, systemID).toString())
+                .orElseThrow(() ->
+                        new UserBadRequestException("No user to update with the email: " + userEmail + ", " + systemID));
+
+        if (update.getUserId() != null) {
+            //do nothing
+        }
+
+        if(update.getRole() != null){
+            exiting.setRole(update.getRole());
+        }
+
+        if(update.getAvatar() != null){
+            exiting.setAvatar(update.getAvatar());
+        }
+
+        if(update.getUsername() != null){
+            exiting.setUsername(update.getUsername());
+        }
+
+        userCrud.save(exiting);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UserBoundary> login(String systemId, String userEmail) {
+        Optional<UserEntity> entity = userCrud.findById(new UserId(userEmail, systemId).toString());
+
+        return entity
+                .map(userConverter::fromEntity);
+    }
+
+}
+
+
+
+

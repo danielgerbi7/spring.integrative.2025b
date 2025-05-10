@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: 'postgres:latest'
+    environment:
+      - 'POSTGRES_DB=integrative.amit'
+      - 'POSTGRES_PASSWORD=amit'
+      - 'POSTGRES_USER=amit'
+    ports:
+      - '1234:5432'
