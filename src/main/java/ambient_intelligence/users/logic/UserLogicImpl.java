@@ -7,9 +7,12 @@ import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.interfaces.UserCrud;
 import jakarta.annotation.PostConstruct;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +22,7 @@ public class UserLogicImpl implements UserService {
     private UserCrud userCrud;
     private String sysId;
     private UserConverter userConverter;
+    private final Log logger = LogFactory.getLog(UserLogicImpl.class);
 
     public UserLogicImpl(UserCrud userCrud , UserConverter userConverter) {
         this.userCrud = userCrud;
@@ -32,7 +36,7 @@ public class UserLogicImpl implements UserService {
 
     @PostConstruct
     public void init(){
-        System.err.println("*** UserLogic loaded with: " + sysId);
+        logger.info("*** UserLogic loaded with: " + sysId);
     }
 
     @Override

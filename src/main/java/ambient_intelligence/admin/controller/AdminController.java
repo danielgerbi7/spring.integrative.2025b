@@ -5,6 +5,8 @@ import ambient_intelligence.logic.CommandService;
 import ambient_intelligence.logic.ObjectService;
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(path = {"/ambient-intelligence/admin"})
 public class AdminController {
+
+    private final Log logger = LogFactory.getLog(AdminController.class);
 
     private UserService userService;
     private CommandService commandService;
@@ -29,13 +33,15 @@ public class AdminController {
             path = {"/users"}
     )
     public void deleteAllUsers(){
-       userService.deleteAllUsers();
+        logger.info("*** deleteAllUsers");
+        userService.deleteAllUsers();
     }
 
     @DeleteMapping(
             path = {"/objects"}
     )
     public void deleteAllObject(){
+        logger.info("*** deleteAllObject");
         objectService.deleteAllObjects();
     }
 
@@ -43,6 +49,7 @@ public class AdminController {
             path = {"/commands"}
     )
     public void deleteAllCommands(){
+        logger.info("*** deleteAllCommands");
         commandService.deleteAllCommands();
     }
 
@@ -51,6 +58,7 @@ public class AdminController {
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
     public UserBoundary[] exportAllUsers() {
+        logger.info("*** getAllUsers");
         return this.userService.getAllUsers().toArray(new UserBoundary[0]);
     }
 
@@ -59,6 +67,7 @@ public class AdminController {
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
     public CommandBoundary[] exportAllCommandsHistory() {
+        logger.info("*** exportAllCommandsHistory");
         return this.commandService.getAllCommandsHistory().toArray(new CommandBoundary[0]);
     }
 

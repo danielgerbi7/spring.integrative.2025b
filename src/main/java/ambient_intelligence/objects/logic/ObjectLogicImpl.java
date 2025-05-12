@@ -10,6 +10,8 @@ import ambient_intelligence.objects.error.ObjectNotFoundException;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.users.logic.UserHelper;
 import jakarta.annotation.PostConstruct;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -23,10 +25,11 @@ import java.util.UUID;
 
 @Service
 public class ObjectLogicImpl implements ObjectServiceWithPagination {
-//    private IdGeneratorEntityCrud idGenerator;
     private ObjectCrud objectCrud;
     private ObjectConvertor convertor;
     private String sysId;
+
+    private final Log logger = LogFactory.getLog(ObjectLogicImpl.class);
 
     public ObjectLogicImpl(ObjectCrud objectCrud, ObjectConvertor objectConvertor) {
         this.objectCrud = objectCrud;
@@ -40,7 +43,7 @@ public class ObjectLogicImpl implements ObjectServiceWithPagination {
 
     @PostConstruct
     public void init(){
-        System.err.println("*** ObjectLogic loaded with: " + sysId);
+        logger.info("*** ObjectLogic loaded with: " + sysId);
     }
 
     @Transactional
