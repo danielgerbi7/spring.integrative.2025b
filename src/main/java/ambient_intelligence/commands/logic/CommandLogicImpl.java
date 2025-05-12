@@ -10,6 +10,8 @@ import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.logic.UserHelper;
 import jakarta.annotation.PostConstruct;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,8 @@ public class CommandLogicImpl implements CommandService {
     private String sysId;
     private CommandConvertor convertor;
 
+    private final Log logger = LogFactory.getLog(CommandLogicImpl.class);
+
     public CommandLogicImpl(CommandCrud commandCrud, CommandConvertor commandConvertor) {
         this.commandCrud = commandCrud;
         this.convertor = commandConvertor;
@@ -37,7 +41,7 @@ public class CommandLogicImpl implements CommandService {
 
     @PostConstruct
     public void init(){
-        System.err.println("*** CommandLogic loaded with: " + sysId);
+        logger.info("*** CommandLogic loaded with: " + sysId);
     }
 
     @Transactional

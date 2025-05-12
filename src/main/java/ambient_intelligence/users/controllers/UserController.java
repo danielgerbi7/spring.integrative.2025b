@@ -4,6 +4,8 @@ package ambient_intelligence.users.controllers;
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.error.UserNotExistException;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(path = {"/ambient-intelligence/users"})
 public class UserController {
     private UserService userLogic;
+    private final Log logger = LogFactory.getLog(UserController.class);
 
     public UserController(UserService userLogic) {
         this.userLogic = userLogic;
@@ -21,14 +24,14 @@ public class UserController {
             consumes = {MediaType.APPLICATION_JSON_VALUE},
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public UserBoundary createNewUser(@RequestBody UserBoundary user) {
-        System.err.println("*** createNewUser" + user);
+        logger.info("*** createNewUser" + user);
         return userLogic.createUser(user);
     }
 
     @GetMapping(path = "login/{systemID}/{userEmail}",
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public UserBoundary retrieveUser(@PathVariable("systemID") String systemID, @PathVariable("userEmail") String userEmail) {
-        System.err.println("**** retrieveUser " + systemID + ", "+ userEmail);
+        logger.info("**** retrieveUser " + systemID + ", "+ userEmail);
 
 
         return userLogic.login(systemID, userEmail).orElseThrow(()
@@ -38,7 +41,7 @@ public class UserController {
     @PutMapping(path = "/{systemID}/{userEmail}",
             consumes = {MediaType.APPLICATION_JSON_VALUE})
     public void updateObject(@PathVariable("systemID") String systemID, @PathVariable("userEmail") String userEmail, @RequestBody UserBoundary forUpdate) {
-        System.err.println("**** updateObject " + systemID + userEmail + forUpdate);
+        logger.info("**** updateObject " + systemID + userEmail + forUpdate);
         userLogic.updateUser(systemID, userEmail, forUpdate);
     }
 
