@@ -1,6 +1,6 @@
 package ambient_intelligence.objects.controllers;
 
-import ambient_intelligence.logic.ObjectService;
+import ambient_intelligence.logic.ObjectServiceWithPagination;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
 import ambient_intelligence.objects.error.ObjectNotFoundException;
 import org.springframework.http.MediaType;
@@ -9,9 +9,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping(path = {"/ambient-intelligence/objects"})
 public class ObjectController {
-    private ObjectService objectLogic;
+    private ObjectServiceWithPagination objectLogic;
 
-    public ObjectController(ObjectService objectLogic) {
+    public ObjectController(ObjectServiceWithPagination objectLogic) {
         this.objectLogic = objectLogic;
     }
 
@@ -39,9 +39,9 @@ public class ObjectController {
     }
 
     @GetMapping(produces = {MediaType.APPLICATION_JSON_VALUE})
-    public ObjectBoundary[] getAllObject() {
+    public ObjectBoundary[] getAllObject(@RequestParam(name = "size", required = false, defaultValue = "15") int size, @RequestParam(name = "page", required = false, defaultValue = "0") int page) {
         System.err.println("**** getAllObject ");
-        return objectLogic.getAllObjects().toArray(new ObjectBoundary[0]);
+        return objectLogic.getAllObjects(size, page).toArray(new ObjectBoundary[0]);
     }
 
 }

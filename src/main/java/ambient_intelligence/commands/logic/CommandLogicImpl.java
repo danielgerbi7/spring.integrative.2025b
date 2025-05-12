@@ -5,10 +5,8 @@ import ambient_intelligence.commands.boundaries.CommandBoundary;
 import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.commands.interfaces.CommandCrud;
 import ambient_intelligence.data.CommandEntity;
-import ambient_intelligence.data.IdGeneratorEntity;
 import ambient_intelligence.logic.CommandService;
 import ambient_intelligence.objects.error.InvalidObjectException;
-import ambient_intelligence.objects.interfaces.IdGeneratorEntityCrud;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.logic.UserHelper;
 import jakarta.annotation.PostConstruct;
@@ -19,17 +17,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class CommandLogicImpl implements CommandService {
     private CommandCrud commandCrud;
-    private IdGeneratorEntityCrud idGenerator;
     private String sysId;
     private CommandConvertor convertor;
 
-    public CommandLogicImpl(CommandCrud commandCrud, IdGeneratorEntityCrud idGenerator, CommandConvertor commandConvertor) {
+    public CommandLogicImpl(CommandCrud commandCrud, CommandConvertor commandConvertor) {
         this.commandCrud = commandCrud;
-        this.idGenerator = idGenerator;
         this.convertor = commandConvertor;
     }
 
@@ -47,11 +44,8 @@ public class CommandLogicImpl implements CommandService {
     @Override
     public List<Object> invokeCommand(CommandBoundary command) {
 
-        IdGeneratorEntity idEntity =
-                this.idGenerator.save(new IdGeneratorEntity());
-        command.setId(new CommandId(idEntity.getId().toString(), sysId));
+        command.setId(new CommandId(UUID.randomUUID().toString(), sysId));
         command.getInvokedBy().getUserId().setSystemID(sysId);
-        this.idGenerator.delete(idEntity);
         validateCommand(command);
 
         CommandEntity entity = convertor.toEntity(command);

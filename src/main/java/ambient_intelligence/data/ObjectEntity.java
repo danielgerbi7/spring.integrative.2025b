@@ -1,25 +1,24 @@
 package ambient_intelligence.data;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.Date;
 import java.util.Map;
 
-@Entity
-@Table(name = "objects")
+@Document(collection = "objects")
 public class ObjectEntity {
     @Id private String id;
     private String type;
     private String alias;
     private String status;
     private Boolean active;
-    @Temporal(TemporalType.TIMESTAMP)
     private Date creationTimestamp;
     private String createdBy;
-    @Lob @Convert(converter = MapToJsonConverter.class)
     private Map<String, Object> objectDetails;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @DBRef
     private ObjectEntity parent;
 
     public ObjectEntity() {

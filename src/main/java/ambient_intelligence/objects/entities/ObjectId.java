@@ -2,6 +2,8 @@ package ambient_intelligence.objects.entities;
 
 import java.util.Objects;
 
+import static ambient_intelligence.users.logic.UserHelper.ID_DELIM;
+
 public class ObjectId {
     private String objectId;
 
@@ -38,7 +40,7 @@ public class ObjectId {
 
     @Override
     public String toString() {
-        return objectId + "-" + systemID;
+        return objectId + ID_DELIM + systemID;
     }
 
     @Override

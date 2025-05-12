@@ -1,36 +1,35 @@
 package ambient_intelligence.objects.logic;
 
-import ambient_intelligence.data.IdGeneratorEntity;
 import ambient_intelligence.data.ObjectEntity;
-import ambient_intelligence.logic.ObjectService;
+import ambient_intelligence.logic.ObjectServiceWithPagination;
 import ambient_intelligence.objects.ObjectConvertor;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
 import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.error.ObjectNotFoundException;
-import ambient_intelligence.objects.interfaces.IdGeneratorEntityCrud;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.users.logic.UserHelper;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
-public class ObjectLogicImpl implements ObjectService {
-    private IdGeneratorEntityCrud idGenerator;
+public class ObjectLogicImpl implements ObjectServiceWithPagination {
+//    private IdGeneratorEntityCrud idGenerator;
     private ObjectCrud objectCrud;
     private ObjectConvertor convertor;
     private String sysId;
 
-    public ObjectLogicImpl(ObjectCrud objectCrud, IdGeneratorEntityCrud idGenerator, ObjectConvertor objectConvertor) {
+    public ObjectLogicImpl(ObjectCrud objectCrud, ObjectConvertor objectConvertor) {
         this.objectCrud = objectCrud;
-        this.idGenerator = idGenerator;
         this.convertor = objectConvertor;
     }
 
@@ -48,11 +47,8 @@ public class ObjectLogicImpl implements ObjectService {
     @Override
     public ObjectBoundary create(ObjectBoundary object) {
 
-        IdGeneratorEntity idEntity =
-                this.idGenerator.save(new IdGeneratorEntity());
-        object.setId(new ObjectId(idEntity.getId().toString(), sysId));
+        object.setId(new ObjectId(UUID.randomUUID().toString(), sysId));
         object.getCreatedBy().getUserId().setSystemID(sysId);
-        this.idGenerator.delete(idEntity);
 
         ObjectEntity entity = convertor.toEntity(object);
         entity.setCreationTimestamp(new Date());
@@ -137,16 +133,11 @@ public class ObjectLogicImpl implements ObjectService {
         return entity.map(convertor::fromEntity);
     }
 
-    @Transactional(readOnly = true)
-    @Override
-    public List<ObjectBoundary> getAllObjects() {
-        Iterable<ObjectEntity> it = objectCrud.findAll();
 
-        List<ObjectBoundary> rv = new ArrayList<>();
-        for (ObjectEntity ent : it) {
-            rv.add(convertor.fromEntity(ent));
-        }
-        return rv;
+    @Override
+    @Deprecated
+    public List<ObjectBoundary> getAllObjects() {
+        throw new InvalidObjectException("function getAllObjects is deprecated");
     }
 
     @Transactional
@@ -193,5 +184,15 @@ public class ObjectLogicImpl implements ObjectService {
             return List.of(convertor.fromEntity(child.getParent()));
         else
             return List.of();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> getAllObjects(int size, int page) {
+        return objectCrud.findAll(
+                PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
     }
 }

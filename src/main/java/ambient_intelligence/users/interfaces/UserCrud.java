@@ -1,8 +1,6 @@
 package ambient_intelligence.users.interfaces;
 import ambient_intelligence.data.UserEntity;
-import ambient_intelligence.users.entities.UserId;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-
-public interface UserCrud extends JpaRepository<UserEntity, String> {
+public interface UserCrud extends MongoRepository<UserEntity, String> {
 }

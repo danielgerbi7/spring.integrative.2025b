@@ -4,6 +4,8 @@ import ambient_intelligence.users.error.UserBadRequestException;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
+import static ambient_intelligence.users.logic.UserHelper.ID_DELIM;
+
 public class UserId {
     // Email validation regex
     private static final String EMAIL_REGEX = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
@@ -50,7 +52,7 @@ public class UserId {
 
     @Override
     public String toString() {
-        return email + "-" + systemID;
+        return email + ID_DELIM + systemID;
     }
 
     @Override
