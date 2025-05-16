@@ -222,7 +222,9 @@ public class ObjectLogicImpl implements ObjectServiceWithPagination {
         ObjectEntity parent = child.getParent();
         Pageable pageable = PageRequest.of(page,size);
 
-        if (parent != null && pageable.getOffset() > 0)
+        long offset = pageable.getOffset();
+
+        if (parent != null && offset <= 0)
             return List.of(convertor.fromEntity(child.getParent()));
         else
             return List.of();
