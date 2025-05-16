@@ -3,7 +3,7 @@ package ambient_intelligence.users.controllers;
 
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
-import ambient_intelligence.users.error.UserNotExistException;
+import ambient_intelligence.users.error.UserUnauthorizedException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.http.MediaType;
@@ -35,7 +35,7 @@ public class UserController {
 
 
         return userLogic.login(systemID, userEmail).orElseThrow(()
-                -> new UserNotExistException("Could not find object by email/systemID: " + userEmail + "/" + systemID));
+                -> new UserUnauthorizedException("Could not find object by email/systemID: " + userEmail + "/" + systemID));
     }
 
     @PutMapping(path = "/{systemID}/{userEmail}",
