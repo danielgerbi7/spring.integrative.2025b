@@ -14,6 +14,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -162,23 +163,24 @@ public class ObjectLogicImpl implements ObjectServiceWithPagination {
         objectCrud.save(child);
     }
 
-    @Transactional(readOnly = true)
+    @Deprecated
     @Override
     public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId) {
-        objectCrud.findById(new ObjectId(parentObjectId, parentSystemID).toString())
+        /*objectCrud.findById(new ObjectId(parentObjectId, parentSystemID).toString())
                 .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId + "-" + parentSystemID));
 
         return objectCrud
                 .findAllByParent_id(new ObjectId(parentObjectId, parentSystemID).toString())
                 .stream()
                 .map(convertor::fromEntity)
-                .toList();
+                .toList();*/
+        throw new InvalidObjectException("function getChildren is deprecated");
     }
 
-    @Transactional(readOnly = true)
+    @Deprecated
     @Override
     public List<ObjectBoundary> getParents(String childSystemID, String childObjectId) {
-        ObjectEntity child = objectCrud.findById(new ObjectId(childObjectId, childSystemID).toString())
+        /*ObjectEntity child = objectCrud.findById(new ObjectId(childObjectId, childSystemID).toString())
                 .orElseThrow(() -> new ObjectNotFoundException("could not find child object with id: " + childObjectId + "-" + childSystemID));
 
         ObjectEntity parent = child.getParent();
@@ -186,7 +188,8 @@ public class ObjectLogicImpl implements ObjectServiceWithPagination {
         if (parent != null)
             return List.of(convertor.fromEntity(child.getParent()));
         else
-            return List.of();
+            return List.of();*/
+        throw new InvalidObjectException("function getParents is deprecated");
     }
 
     @Override
@@ -197,5 +200,31 @@ public class ObjectLogicImpl implements ObjectServiceWithPagination {
                 .stream()
                 .map(convertor::fromEntity)
                 .toList();
+    }
+    @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId, int size, int page) {
+        objectCrud.findById(new ObjectId(parentObjectId, parentSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId + "-" + parentSystemID));
+
+        return objectCrud
+                .findAllByParent_id(new ObjectId(parentObjectId, parentSystemID).toString(),PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+    @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> getParents(String childSystemID, String childObjectId, int size, int page) {
+        ObjectEntity child = objectCrud.findById(new ObjectId(childObjectId, childSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find child object with id: " + childObjectId + "-" + childSystemID));
+
+        ObjectEntity parent = child.getParent();
+        Pageable pageable = PageRequest.of(page,size);
+
+        if (parent != null && pageable.getOffset() > 0)
+            return List.of(convertor.fromEntity(child.getParent()));
+        else
+            return List.of();
     }
 }
