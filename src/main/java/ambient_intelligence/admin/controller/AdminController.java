@@ -37,6 +37,7 @@ public class AdminController {
         userService.deleteAllUsers();
     }
 
+    
     @DeleteMapping(
             path = {"/objects"}
     )
