@@ -9,7 +9,7 @@ version = 'sprint4.0'
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(19)
+		languageVersion = JavaLanguageVersion.of(21)
 	}
 }
 
@@ -29,14 +29,14 @@ dependencies {
 	//implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
 	// https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui
-	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8'
 
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
 	// appended integration with Docker and Docker Compose
 	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 
-	// appended RDB drivers
+	// removed RDB drivers
 //	runtimeOnly 'com.h2database:h2'
 //	runtimeOnly 'org.postgresql:postgresql'
 
