@@ -12,7 +12,6 @@ import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.error.ObjectNotFoundException;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.users.entities.UserId;
-import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.error.UserUnauthorizedException;
 import ambient_intelligence.users.interfaces.UserCrud;
 import ambient_intelligence.users.logic.UserHelper;
@@ -26,7 +25,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
@@ -170,29 +172,12 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
     @Deprecated
     @Override
     public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId) {
-        /*objectCrud.findById(new ObjectId(parentObjectId, parentSystemID).toString())
-                .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId + "-" + parentSystemID));
-
-        return objectCrud
-                .findAllByParent_id(new ObjectId(parentObjectId, parentSystemID).toString())
-                .stream()
-                .map(convertor::fromEntity)
-                .toList();*/
         throw new InvalidObjectException("function getChildren is deprecated");
     }
 
     @Deprecated
     @Override
     public List<ObjectBoundary> getParents(String childSystemID, String childObjectId) {
-        /*ObjectEntity child = objectCrud.findById(new ObjectId(childObjectId, childSystemID).toString())
-                .orElseThrow(() -> new ObjectNotFoundException("could not find child object with id: " + childObjectId + "-" + childSystemID));
-
-        ObjectEntity parent = child.getParent();
-
-        if (parent != null)
-            return List.of(convertor.fromEntity(child.getParent()));
-        else
-            return List.of();*/
         throw new InvalidObjectException("function getParents is deprecated");
     }
 
@@ -206,6 +191,7 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
                 .map(convertor::fromEntity)
                 .toList();
     }
+
     @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId, int size, int page) {
@@ -213,11 +199,13 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
                 .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId + "-" + parentSystemID));
 
         return objectCrud
-                .findAllByParent_id(new ObjectId(parentObjectId, parentSystemID).toString(),PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .findAllByParent_id(new ObjectId(parentObjectId, parentSystemID).toString(),
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
                 .stream()
                 .map(convertor::fromEntity)
                 .toList();
     }
+
     @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> getParents(String childSystemID, String childObjectId, int size, int page) {
@@ -227,16 +215,17 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
         ObjectEntity parent = child.getParent();
         Pageable pageable = PageRequest.of(page,size);
 
+        //fake pagination because we only have one parent
         long offset = pageable.getOffset();
 
         if (parent != null && offset <= 0)
-            return List.of(convertor.fromEntity(child.getParent()));
+            return List.of(convertor.fromEntity(parent));
         else
             return List.of();
     }
 
     //user validation
-    private void validateUser(String userSystemID, String userEmail) {
+    private RoleType validateUser(String userSystemID, String userEmail) {
         if (userSystemID == null || userEmail == null) {
             throw new UserUnauthorizedException("User system ID and email must be provided");
         }
@@ -249,6 +238,8 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
         if (role != RoleType.OPERATOR && role != RoleType.END_USER) {
             throw new UserUnauthorizedException("User does not have permission to perform this action");
         }
+
+        return role;
     }
 
     @Transactional
@@ -277,8 +268,21 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
     @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> getAllObjects(int size, int page, String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
-        return getAllObjects(size, page);
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.END_USER) {
+            return getAllActiveObjects(page, size);
+        }else{
+            return getAllObjects(size, page);
+        }
+    }
+
+    private List<ObjectBoundary> getAllActiveObjects(int page, int size) {
+        return objectCrud.findAllByActiveIsTrue(
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
     }
 
     @Transactional

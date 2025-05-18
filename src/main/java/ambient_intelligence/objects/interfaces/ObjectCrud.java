@@ -12,4 +12,6 @@ public interface ObjectCrud extends MongoRepository<ObjectEntity, String> {
     List<ObjectEntity> findAllByParent_id(
             @Param("id") String id, Pageable pageable);
 
+    List<ObjectEntity> findAllByActiveIsTrue(Pageable pageable);
+
 }
