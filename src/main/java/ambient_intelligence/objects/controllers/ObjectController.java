@@ -21,30 +21,30 @@ public class ObjectController {
     @PostMapping(
             consumes = {MediaType.APPLICATION_JSON_VALUE},
             produces = {MediaType.APPLICATION_JSON_VALUE})
-    public ObjectBoundary createObject(@RequestBody ObjectBoundary obj, @RequestParam(name = "userSystemlD") String userSystemlD, @RequestParam(name = "userEmail") String userEmail) {
+    public ObjectBoundary createObject(@RequestBody ObjectBoundary obj, @RequestParam(name = "userSystemID") String userSystemID, @RequestParam(name = "userEmail") String userEmail) {
         logger.info("**** create object " + obj);
-        return objectLogic.create(obj, userSystemlD, userEmail);
+        return objectLogic.create(obj, userSystemID, userEmail);
     }
 
     @PutMapping(path = "/{systemID}/{objectId}",
             consumes = {MediaType.APPLICATION_JSON_VALUE})
-    public void updateObject(@PathVariable("systemID") String systemID, @PathVariable("objectId") String objectId, @RequestBody ObjectBoundary forUpdate, @RequestParam(name = "userSystemlD") String userSystemlD, @RequestParam(name = "userEmail") String userEmail) {
+    public void updateObject(@PathVariable("systemID") String systemID, @PathVariable("objectId") String objectId, @RequestBody ObjectBoundary forUpdate, @RequestParam(name = "userSystemID") String userSystemID, @RequestParam(name = "userEmail") String userEmail) {
         logger.info("**** updateObject " + systemID + objectId + forUpdate);
-        objectLogic.updateObject(systemID, objectId, forUpdate, userSystemlD, userEmail);
+        objectLogic.updateObject(systemID, objectId, forUpdate, userSystemID, userEmail);
     }
 
     @GetMapping(path = "/{systemID}/{objectId}",
             produces = {MediaType.APPLICATION_JSON_VALUE})
-    public ObjectBoundary retrieveObject(@PathVariable("systemID") String systemID, @PathVariable("objectId") String objectId, @RequestParam(name = "userSystemlD") String userSystemlD, @RequestParam(name = "userEmail") String userEmail) {
+    public ObjectBoundary retrieveObject(@PathVariable("systemID") String systemID, @PathVariable("objectId") String objectId, @RequestParam(name = "userSystemID") String userSystemID, @RequestParam(name = "userEmail") String userEmail) {
         logger.info("**** retrieveObject " + systemID + ", "+ objectId);
-        return objectLogic.getSpecificObject(systemID, objectId, userSystemlD, userEmail)
+        return objectLogic.getSpecificObject(systemID, objectId, userSystemID, userEmail)
                 .orElseThrow(() -> new ObjectNotFoundException("Could not find object by id: " + objectId));
     }
 
     @GetMapping(produces = {MediaType.APPLICATION_JSON_VALUE})
-    public ObjectBoundary[] getAllObject(@RequestParam(name = "userSystemlD") String userSystemlD, @RequestParam(name = "userEmail") String userEmail, @RequestParam(name = "size", required = false, defaultValue = "15") int size, @RequestParam(name = "page", required = false, defaultValue = "0") int page) {
+    public ObjectBoundary[] getAllObject(@RequestParam(name = "userSystemID") String userSystemID, @RequestParam(name = "userEmail") String userEmail, @RequestParam(name = "size", required = false, defaultValue = "15") int size, @RequestParam(name = "page", required = false, defaultValue = "0") int page) {
         logger.info("**** getAllObject ");
-        return objectLogic.getAllObjects(size, page, userSystemlD, userEmail).toArray(new ObjectBoundary[0]);
+        return objectLogic.getAllObjects(size, page, userSystemID, userEmail).toArray(new ObjectBoundary[0]);
     }
 
 }
