@@ -5,9 +5,14 @@ import ambient_intelligence.commands.boundaries.CommandBoundary;
 import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.commands.interfaces.CommandCrud;
 import ambient_intelligence.data.CommandEntity;
+import ambient_intelligence.data.RoleType;
+import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.CommandService;
 import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.logic.ObjectHelper;
+import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.users.error.UserUnauthorizedException;
+import ambient_intelligence.users.interfaces.UserCrud;
 import ambient_intelligence.users.logic.UserHelper;
 import jakarta.annotation.PostConstruct;
 import org.apache.commons.logging.Log;
@@ -24,13 +29,15 @@ import java.util.UUID;
 @Service
 public class CommandLogicImpl implements CommandService {
     private CommandCrud commandCrud;
+    private UserCrud userCrud;
     private String sysId;
     private CommandConvertor convertor;
 
     private final Log logger = LogFactory.getLog(CommandLogicImpl.class);
 
-    public CommandLogicImpl(CommandCrud commandCrud, CommandConvertor commandConvertor) {
+    public CommandLogicImpl(CommandCrud commandCrud, UserCrud userCrud, CommandConvertor commandConvertor) {
         this.commandCrud = commandCrud;
+        this.userCrud = userCrud;
         this.convertor = commandConvertor;
     }
 
@@ -49,9 +56,8 @@ public class CommandLogicImpl implements CommandService {
     public List<Object> invokeCommand(CommandBoundary command) {
 
         command.setId(new CommandId(UUID.randomUUID().toString(), sysId));
-        command.getInvokedBy().getUserId().setSystemID(sysId);
+        //command.getInvokedBy().getUserId().setSystemID(sysId);
         validateCommand(command);
-
         CommandEntity entity = convertor.toEntity(command);
         entity.setInvocationTimestamp(new Date());
         commandCrud.save(entity);
@@ -79,9 +85,24 @@ public class CommandLogicImpl implements CommandService {
         return rv;
     }
 
+    private void validateUser(UserId userId) {
+        if (userId.getSystemID() == null || userId.getEmail() == null) {
+            throw new UserUnauthorizedException("User system ID and email must be provided");
+        }
+
+        UserEntity user = userCrud.findById(userId.toString())
+                .orElseThrow(() -> new UserUnauthorizedException("User not found with email: " + userId.getEmail()));
+
+        RoleType role = user.getRole();
+
+        if (role != RoleType.END_USER) {
+            throw new UserUnauthorizedException("User does not have permission to perform this action");
+        }
+    }
+
     private void validateCommand(CommandBoundary command) {
 
-        if (command.getCommand() == null) {
+        if (command.getCommand() == null || command.getCommand().isEmpty()) {
             throw new InvalidObjectException("Must have a command");
         }
 
@@ -90,6 +111,8 @@ public class CommandLogicImpl implements CommandService {
         }
         else if (!UserHelper.isEmailValid(command.getInvokedBy().getUserId())) {
             throw new InvalidObjectException("User should have a valid email");
+        } else{
+            validateUser(command.getInvokedBy().getUserId()); //only END_USER can run commands
         }
 
         if (command.getTargetObject() == null || command.getTargetObject().getId() == null) {

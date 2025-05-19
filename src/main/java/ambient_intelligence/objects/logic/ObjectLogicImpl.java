@@ -3,7 +3,7 @@ package ambient_intelligence.objects.logic;
 import ambient_intelligence.data.ObjectEntity;
 import ambient_intelligence.data.RoleType;
 import ambient_intelligence.data.UserEntity;
-import ambient_intelligence.logic.ObjectServiceWithUserValidation;
+import ambient_intelligence.logic.ObjectServiceWithSearch;
 import ambient_intelligence.objects.ObjectConvertor;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
 import ambient_intelligence.objects.boundaries.UserIdBoundary;
@@ -31,7 +31,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
+public class ObjectLogicImpl implements ObjectServiceWithSearch {
     private ObjectCrud objectCrud;
     private UserCrud userCrud;
     private ObjectConvertor convertor;
@@ -77,7 +77,7 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
     }
 
     private void validateObject(ObjectEntity obj) {
-        if (obj.getType() == null) {
+        if (obj.getType() == null || obj.getType().isEmpty()) {
             throw new InvalidObjectException("Type must be defined");
         }
 
@@ -85,8 +85,12 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
             throw new InvalidObjectException("Object should have a valid creator");
         }
 
-        if (obj.getStatus() == null) {
+        if (obj.getStatus() == null || obj.getStatus().isEmpty()) {
             throw new InvalidObjectException("Status must be defined");
+        }
+
+        if (obj.getAlias() == null || obj.getAlias().isEmpty()) {
+            throw new InvalidObjectException("Alias must be defined");
         }
 
         if(!UserHelper.isEmailValid(obj.getCreatedBy())) {
@@ -231,7 +235,7 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
         }
 
         UserEntity user = userCrud.findById(new UserId(userEmail, userSystemID).toString())
-                .orElseThrow(() -> new UserUnauthorizedException("User not found with system ID: " + userSystemID));
+                .orElseThrow(() -> new UserUnauthorizedException("User not found with email: " + userEmail));
 
         RoleType role = user.getRole();
 
@@ -245,7 +249,11 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
     @Transactional
     @Override
     public ObjectBoundary create(ObjectBoundary object, String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.END_USER){
+            throw new UserUnauthorizedException("user is not allowed to preform this action");
+        }
 
         object.setCreatedBy(new UserIdBoundary(new UserId(userEmail, userSystemID)));
         return create(object);
@@ -254,15 +262,26 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
     @Transactional
     @Override
     public void updateObject(String systemID, String objectId, ObjectBoundary update, String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.END_USER){
+            throw new UserUnauthorizedException("user is not allowed to preform this action");
+        }
         updateObject(systemID, objectId, update);
     }
 
     @Transactional(readOnly = true)
     @Override
     public Optional<ObjectBoundary> getSpecificObject(String systemID, String objectId, String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
-        return getSpecificObject(systemID, objectId);
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        Optional<ObjectBoundary> boundary = getSpecificObject(systemID, objectId);
+
+        if(boundary.isPresent() && role == RoleType.END_USER && !boundary.get().getActive()){
+            throw new ObjectNotFoundException("Could not find object by id: " + objectId);
+        }
+
+        return boundary;
     }
 
     @Transactional(readOnly = true)
@@ -288,7 +307,7 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
     @Transactional
     @Override
     public void deleteAllObjects(String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
+        //TODO: add admin check
         deleteAllObjects();
     }
 
@@ -311,5 +330,33 @@ public class ObjectLogicImpl implements ObjectServiceWithUserValidation {
     public List<ObjectBoundary> getParents(String childSystemID, String childObjectId, int size, int page, String userSystemID, String userEmail) {
         validateUser(userSystemID, userEmail);
         return getParents(childSystemID, childObjectId, size, page);
+    }
+
+    //search
+    @Override
+    public List<ObjectBoundary> searchByAliasWithPattern(String pattern, int size, int page, String userSystemID, String userEmail) {
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.OPERATOR){
+            return searchByAliasWithPattern(pattern, page, size);
+        }else{
+            return searchActiveByAliasWithPattern(pattern, size, page);
+        }
+    }
+
+    private List<ObjectBoundary> searchByAliasWithPattern(String pattern, int page, int size) {
+        return objectCrud.findAllByAliasLike("*" + pattern + "*",
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    private List<ObjectBoundary> searchActiveByAliasWithPattern(String pattern, int page, int size) {
+        return objectCrud.findAllByAliasLikeAndActiveIsTrue("*" + pattern + "*",
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
     }
 }
