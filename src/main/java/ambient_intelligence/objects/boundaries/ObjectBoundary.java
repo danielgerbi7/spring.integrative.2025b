@@ -20,12 +20,12 @@ public class ObjectBoundary {
     public ObjectBoundary() {
     }
 
-    public ObjectBoundary(String alias, String type, String status) {
+    public ObjectBoundary(String alias, String type, String status, UserId userId) {
         this.alias = alias;
         this.type = type;
         this.status = status;
         this.active = true;
-        this.createdBy = new UserIdBoundary(new UserId("test@gmail.com"));
+        this.createdBy = new UserIdBoundary(userId);
     }
 
     public ObjectId getId() {
