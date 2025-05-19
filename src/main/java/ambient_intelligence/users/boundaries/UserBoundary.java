@@ -16,6 +16,7 @@ public class UserBoundary {
         this.role = role;
         this.userId = userId;
         this.username = username;
+        this.avatar = "test";
     }
 
     public RoleType getRole() {

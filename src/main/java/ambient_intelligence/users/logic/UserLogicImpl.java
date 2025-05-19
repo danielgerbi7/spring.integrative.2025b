@@ -75,8 +75,8 @@ public class UserLogicImpl implements UserService {
 
     @Transactional(readOnly = true)
     public void checkIfUserExist(UserId userId){
-        userCrud.findById(userId.toString())
-                .orElseThrow(() -> new UserBadRequestException("This user already exists: " + userId));
+        Optional<UserEntity> user = userCrud.findById(userId.toString());
+        if(user.isPresent()) throw new UserBadRequestException("This user already exists: " + userId);
     }
 
 
