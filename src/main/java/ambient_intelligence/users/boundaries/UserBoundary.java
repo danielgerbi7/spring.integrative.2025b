@@ -1,9 +1,7 @@
 package ambient_intelligence.users.boundaries;
 
 import ambient_intelligence.data.RoleType;
-import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.users.entities.UserId;
-import ambient_intelligence.users.logic.UserHelper;
 
 public class UserBoundary {
     private UserId userId;
@@ -12,6 +10,12 @@ public class UserBoundary {
     private String avatar;
 
     public UserBoundary() {
+    }
+
+    public UserBoundary(UserId userId, RoleType role, String username) {
+        this.role = role;
+        this.userId = userId;
+        this.username = username;
     }
 
     public RoleType getRole() {
@@ -48,7 +52,7 @@ public class UserBoundary {
 
 
     public String toString() {
-        return "{userID=" + userId.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
+        return "{userID=" + userId + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
     }
 }
 
