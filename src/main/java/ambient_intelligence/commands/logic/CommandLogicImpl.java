@@ -58,6 +58,7 @@ public class CommandLogicImpl implements CommandService {
         command.setId(new CommandId(UUID.randomUUID().toString(), sysId));
         //command.getInvokedBy().getUserId().setSystemID(sysId);
         validateCommand(command);
+        validateUser(command.getInvokedBy().getUserId());
         CommandEntity entity = convertor.toEntity(command);
         entity.setInvocationTimestamp(new Date());
         commandCrud.save(entity);
@@ -85,7 +86,8 @@ public class CommandLogicImpl implements CommandService {
         return rv;
     }
 
-    private void validateUser(UserId userId) {
+    @Transactional(readOnly = true)
+    public void validateUser(UserId userId) {
         if (userId.getSystemID() == null || userId.getEmail() == null) {
             throw new UserUnauthorizedException("User system ID and email must be provided");
         }
@@ -111,8 +113,6 @@ public class CommandLogicImpl implements CommandService {
         }
         else if (!UserHelper.isEmailValid(command.getInvokedBy().getUserId())) {
             throw new InvalidObjectException("User should have a valid email");
-        } else{
-            validateUser(command.getInvokedBy().getUserId()); //only END_USER can run commands
         }
 
         if (command.getTargetObject() == null || command.getTargetObject().getId() == null) {

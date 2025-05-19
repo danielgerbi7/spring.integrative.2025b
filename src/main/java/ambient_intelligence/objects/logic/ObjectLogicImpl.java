@@ -229,7 +229,8 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     }
 
     //user validation
-    private RoleType validateUser(String userSystemID, String userEmail) {
+    @Transactional(readOnly = true)
+    public RoleType validateUser(String userSystemID, String userEmail) {
         if (userSystemID == null || userEmail == null) {
             throw new UserUnauthorizedException("User system ID and email must be provided");
         }
@@ -296,7 +297,8 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
         }
     }
 
-    private List<ObjectBoundary> getAllActiveObjects(int page, int size) {
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> getAllActiveObjects(int page, int size) {
         return objectCrud.findAllByActiveIsTrue(
                         PageRequest.of(page, size, Sort.Direction.DESC, "id"))
                 .stream()
@@ -333,18 +335,140 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     }
 
     //search
+    @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> searchByAliasWithPattern(String pattern, int size, int page, String userSystemID, String userEmail) {
         RoleType role = validateUser(userSystemID, userEmail);
 
         if(role == RoleType.OPERATOR){
-            return searchByAliasWithPattern(pattern, page, size);
+            return searchByAliasWithPattern(pattern, size, page);
         }else{
             return searchActiveByAliasWithPattern(pattern, size, page);
         }
     }
 
-    private List<ObjectBoundary> searchByAliasWithPattern(String pattern, int page, int size) {
+    @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> searchByAlias(String alias, int size, int page, String userSystemID, String userEmail) {
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.OPERATOR){
+            return searchByAlias(alias, size, page);
+        }else{
+            return searchActiveByAlias(alias, size, page);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> searchByType(String type, int size, int page, String userSystemID, String userEmail) {
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.OPERATOR){
+            return searchByType(type, size, page);
+        }else{
+            return searchActiveByType(type, size, page);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> searchByStatus(String status, int size, int page, String userSystemID, String userEmail) {
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.OPERATOR){
+            return searchByStatus(status, size, page);
+        }else{
+            return searchActiveByStatus(status, size, page);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchByTypeAndStatus(String type, String status, int size, int page, String userSystemID, String userEmail) {
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.OPERATOR){
+            return searchByTypeAndStatus(type, status, size, page);
+        }else{
+            return searchActiveByTypeAndStatus(type, status, size, page);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchActiveByTypeAndStatus(String type, String status, int size, int page) {
+        return objectCrud.findAllByTypeAndStatusAndActiveIsTrue(type, status,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchByTypeAndStatus(String type, String status, int size, int page) {
+        return objectCrud.findAllByTypeAndStatus(type, status,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchActiveByStatus(String status, int size, int page) {
+        return objectCrud.findAllByStatusAndActiveIsTrue(status,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchByStatus(String status, int size, int page) {
+        return objectCrud.findAllByStatus(status,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchActiveByType(String type, int size, int page) {
+        return objectCrud.findAllByTypeAndActiveIsTrue(type,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchByType(String type, int size, int page) {
+        return objectCrud.findAllByType(type,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchByAlias(String alias, int size, int page) {
+        return objectCrud.findAllByAlias(alias,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchActiveByAlias(String alias, int size, int page) {
+        return objectCrud.findAllByAliasAndActiveIsTrue(alias,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchByAliasWithPattern(String pattern, int size, int page) {
         return objectCrud.findAllByAliasLike("*" + pattern + "*",
                         PageRequest.of(page, size, Sort.Direction.DESC, "id"))
                 .stream()
@@ -352,7 +476,8 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
                 .toList();
     }
 
-    private List<ObjectBoundary> searchActiveByAliasWithPattern(String pattern, int page, int size) {
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> searchActiveByAliasWithPattern(String pattern, int size, int page) {
         return objectCrud.findAllByAliasLikeAndActiveIsTrue("*" + pattern + "*",
                         PageRequest.of(page, size, Sort.Direction.DESC, "id"))
                 .stream()
