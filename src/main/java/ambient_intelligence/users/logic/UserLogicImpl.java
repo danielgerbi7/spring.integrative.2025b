@@ -73,6 +73,13 @@ public class UserLogicImpl implements UserService {
 
 
     private void validateUser(UserEntity user) {
+        UserConverter converter = new UserConverter();
+
+        if (userCrud.findById(converter.fromEntity(user).getUserId().toString()).isPresent()) {
+            throw new UserBadRequestException("This user already exists: " +
+                    converter.fromEntity(user).getUserId().getEmail() + ", " + converter.fromEntity(user).getUserId().getSystemID());
+        }
+
         if(user.getUserId() == null) {
             throw new UserBadRequestException("UserId cannot be null");
         }
@@ -82,7 +89,7 @@ public class UserLogicImpl implements UserService {
             throw new UserBadRequestException("User should have a valid email");
         }
 
-        if(user.getUsername() == null) {
+        if(user.getUsername() == null || user.getUsername().isEmpty()) {
             throw new UserBadRequestException("Username cannot be null");
         }
 
@@ -90,6 +97,9 @@ public class UserLogicImpl implements UserService {
             throw new UserBadRequestException("User role cannot be null");
         }
 
+        if(user.getAvatar() == null || user.getAvatar().isEmpty()) {
+            throw new UserBadRequestException("User Avatar cannot be null");
+        }
     }
 
     @Override
@@ -105,14 +115,26 @@ public class UserLogicImpl implements UserService {
 
         if(update.getRole() != null){
             exiting.setRole(update.getRole());
+        }else{
+            throw new UserBadRequestException("User Role cannot be null");
         }
 
+        if (update.getAvatar().isEmpty()){
+            throw new UserBadRequestException("Avatar cannot be empty");
+        }
         if(update.getAvatar() != null){
             exiting.setAvatar(update.getAvatar());
+        }else {
+            throw new UserBadRequestException("User Avatar cannot be null");
         }
 
-        if(update.getUsername() != null){
+        if (update.getUsername().isEmpty()){
+            throw new UserBadRequestException("Username cannot be empty");
+        }
+        if(update.getUsername() != null) {
             exiting.setUsername(update.getUsername());
+        }else{
+            throw new UserBadRequestException("User Name cannot be null");
         }
 
         userCrud.save(exiting);
