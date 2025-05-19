@@ -52,7 +52,7 @@ public class UserBoundary {
 
 
     public String toString() {
-        return "{userID=" + userId.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
+        return "{userID=" + userId + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
     }
 }
 
