@@ -17,18 +17,19 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
     private UserService userLogic;
     private final Log logger = LogFactory.getLog(UserController.class);
+    private UserConverter userConverter;
 
-    public UserController(UserService userLogic) {
+    public UserController(UserService userLogic, UserConverter userConverter) {
         this.userLogic = userLogic;
+        this.userConverter = userConverter;
     }
 
-    UserConverter userConverter = new UserConverter();
     @PostMapping(
             consumes = {MediaType.APPLICATION_JSON_VALUE},
             produces = {MediaType.APPLICATION_JSON_VALUE})
     public UserBoundary createNewUser(@RequestBody NewUserBoundary user) {
         logger.info("*** createNewUser" + user);
-        return userLogic.createUser(userConverter.fromBoundary(user));
+        return userLogic.createUser(userConverter.fromNewUserBoundary(user));
     }
 
     @GetMapping(path = "login/{systemID}/{userEmail}",

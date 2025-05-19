@@ -44,6 +44,8 @@ public class UserLogicImpl implements UserService {
     public UserBoundary createUser(UserBoundary user) {
 
         user.getUserId().setSystemID(sysId);
+
+        checkIfUserExist(user.getUserId());
         UserEntity entity = userConverter.toEntity(user);
 
         validateUser(entity);
@@ -71,14 +73,14 @@ public class UserLogicImpl implements UserService {
         return rv;
     }
 
+    @Transactional(readOnly = true)
+    public void checkIfUserExist(UserId userId){
+        userCrud.findById(userId.toString())
+                .orElseThrow(() -> new UserBadRequestException("This user already exists: " + userId));
+    }
+
 
     private void validateUser(UserEntity user) {
-        UserConverter converter = new UserConverter();
-
-        if (userCrud.findById(converter.fromEntity(user).getUserId().toString()).isPresent()) {
-            throw new UserBadRequestException("This user already exists: " +
-                    converter.fromEntity(user).getUserId().getEmail() + ", " + converter.fromEntity(user).getUserId().getSystemID());
-        }
 
         if(user.getUserId() == null) {
             throw new UserBadRequestException("UserId cannot be null");
