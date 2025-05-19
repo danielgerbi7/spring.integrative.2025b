@@ -8,7 +8,10 @@ import ambient_intelligence.data.CommandEntity;
 import ambient_intelligence.data.RoleType;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.CommandService;
+import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.error.InvalidObjectException;
+import ambient_intelligence.objects.error.ObjectNotFoundException;
+import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.error.UserUnauthorizedException;
@@ -30,14 +33,16 @@ import java.util.UUID;
 public class CommandLogicImpl implements CommandService {
     private CommandCrud commandCrud;
     private UserCrud userCrud;
+    private ObjectCrud objectCrud;
     private String sysId;
     private CommandConvertor convertor;
 
     private final Log logger = LogFactory.getLog(CommandLogicImpl.class);
 
-    public CommandLogicImpl(CommandCrud commandCrud, UserCrud userCrud, CommandConvertor commandConvertor) {
+    public CommandLogicImpl(CommandCrud commandCrud, UserCrud userCrud, ObjectCrud objectCrud, CommandConvertor commandConvertor) {
         this.commandCrud = commandCrud;
         this.userCrud = userCrud;
+        this.objectCrud = objectCrud;
         this.convertor = commandConvertor;
     }
 
@@ -59,6 +64,7 @@ public class CommandLogicImpl implements CommandService {
         //command.getInvokedBy().getUserId().setSystemID(sysId);
         validateCommand(command);
         validateUser(command.getInvokedBy().getUserId());
+        validateObject(command.getTargetObject().getId());
         CommandEntity entity = convertor.toEntity(command);
         entity.setInvocationTimestamp(new Date());
         commandCrud.save(entity);
@@ -66,6 +72,13 @@ public class CommandLogicImpl implements CommandService {
         //TODO execute command
         CommandBoundary rv = convertor.fromEntity(entity);
         return List.of(rv);
+    }
+
+    @Transactional(readOnly = true)
+    public void validateObject(ObjectId id) {
+        objectCrud.findById(id.toString())
+                .orElseThrow(() ->
+                        new ObjectNotFoundException("No object to update with the id: " + id));
     }
 
     @Transactional
