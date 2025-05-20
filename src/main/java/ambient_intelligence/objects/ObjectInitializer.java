@@ -4,6 +4,7 @@ import ambient_intelligence.data.RoleType;
 import ambient_intelligence.logic.ObjectService;
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
+import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import org.apache.commons.logging.Log;
@@ -46,8 +47,22 @@ public class ObjectInitializer implements CommandLineRunner {
 
         logger.info(test);
 
-        logger.info(
-            this.objectService
-                    .create(new ObjectBoundary("Hello World", "test", "test", op.getUserId())));
+
+        ObjectBoundary parent = this.objectService
+                .create(new ObjectBoundary("Hello World", "test", "test", false, op.getUserId()));
+
+        logger.info(parent);
+
+        ObjectBoundary child = this.objectService
+                .create(new ObjectBoundary("How are you?", "test", "test", true, op.getUserId()));
+
+        logger.info(child);
+
+        ObjectId parentId = parent.getId();
+        ObjectId childId = child.getId();
+
+        this.objectService.bindObject(parentId.getSystemID(), parentId.getObjectId(), childId.getSystemID(), childId.getObjectId());
+
+        logger.info("bind has been established parent: " + parentId + ", child: " + childId);
     }
 }

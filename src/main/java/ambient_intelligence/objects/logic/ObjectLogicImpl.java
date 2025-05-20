@@ -148,6 +148,12 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
         return entity.map(convertor::fromEntity);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<ObjectBoundary> getSpecificActiveObject(String systemID, String objectId) {
+        Optional<ObjectEntity> entity = objectCrud.findByIdAndActiveIsTrue(new ObjectId(objectId, systemID).toString());
+        return entity.map(convertor::fromEntity);
+    }
+
     @Override
     @Deprecated
     public List<ObjectBoundary> getAllObjects() {
@@ -200,10 +206,23 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     @Override
     public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId, int size, int page) {
         objectCrud.findById(new ObjectId(parentObjectId, parentSystemID).toString())
-                .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId + "-" + parentSystemID));
+                .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId));
 
         return objectCrud
                 .findAllByParent_id(new ObjectId(parentObjectId, parentSystemID).toString(),
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> getActiveChildren(String parentSystemID, String parentObjectId, int size, int page) {
+        objectCrud.findByIdAndActiveIsTrue(new ObjectId(parentObjectId, parentSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find parent object with id: " + parentObjectId));
+
+        return objectCrud
+                .findAllByParent_idAndActiveIsTrue(new ObjectId(parentObjectId, parentSystemID).toString(),
                         PageRequest.of(page, size, Sort.Direction.DESC, "id"))
                 .stream()
                 .map(convertor::fromEntity)
@@ -223,6 +242,24 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
         long offset = pageable.getOffset();
 
         if (parent != null && offset <= 0)
+            return List.of(convertor.fromEntity(parent));
+        else
+            return List.of();
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<ObjectBoundary> getActiveParents(String childSystemID, String childObjectId, int size, int page) {
+        ObjectEntity child = objectCrud.findByIdAndActiveIsTrue(new ObjectId(childObjectId, childSystemID).toString())
+                .orElseThrow(() -> new ObjectNotFoundException("could not find child object with id: " + childObjectId + "-" + childSystemID));
+
+        ObjectEntity parent = child.getParent();
+        Pageable pageable = PageRequest.of(page,size);
+
+        //fake pagination because we only have one parent
+        long offset = pageable.getOffset();
+
+        if (parent != null && offset <= 0 && parent.getActive())
             return List.of(convertor.fromEntity(parent));
         else
             return List.of();
@@ -276,13 +313,11 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     public Optional<ObjectBoundary> getSpecificObject(String systemID, String objectId, String userSystemID, String userEmail) {
         RoleType role = validateUser(userSystemID, userEmail);
 
-        Optional<ObjectBoundary> boundary = getSpecificObject(systemID, objectId);
-
-        if(boundary.isPresent() && role == RoleType.END_USER && !boundary.get().getActive()){
-            throw new ObjectNotFoundException("Could not find object by id: " + objectId);
+        if(role == RoleType.END_USER){
+            return getSpecificActiveObject(systemID,objectId);
+        }else{
+            return getSpecificObject(systemID,objectId);
         }
-
-        return boundary;
     }
 
     @Transactional(readOnly = true)
@@ -316,22 +351,37 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     @Transactional
     @Override
     public void bindObject(String parentSystemID, String parentObjectId, String childSystemID, String childObjectId, String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.END_USER){
+            throw new UserUnauthorizedException("user is not allowed to preform this action");
+        }
+
         bindObject(parentSystemID, parentObjectId, childSystemID, childObjectId);
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> getChildren(String parentSystemID, String parentObjectId, int size, int page, String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
-        return getChildren(parentSystemID, parentObjectId, size, page);
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.END_USER){
+            return getActiveChildren(parentSystemID, parentObjectId, size, page);
+        }else{
+            return getChildren(parentSystemID, parentObjectId, size, page);
+        }
     }
 
     @Transactional(readOnly = true)
     @Override
     public List<ObjectBoundary> getParents(String childSystemID, String childObjectId, int size, int page, String userSystemID, String userEmail) {
-        validateUser(userSystemID, userEmail);
-        return getParents(childSystemID, childObjectId, size, page);
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.END_USER){
+            return getActiveParents(childSystemID, childObjectId, size, page);
+        }else{
+            return getParents(childSystemID, childObjectId, size, page);
+        }
     }
 
     //search

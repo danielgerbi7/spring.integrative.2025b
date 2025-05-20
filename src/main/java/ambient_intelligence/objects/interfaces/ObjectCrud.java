@@ -6,11 +6,18 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ObjectCrud extends MongoRepository<ObjectEntity, String> {
 
     List<ObjectEntity> findAllByParent_id(
             @Param("id") String id, Pageable pageable);
+
+    List<ObjectEntity> findAllByParent_idAndActiveIsTrue(
+            @Param("id") String id, Pageable pageable);
+
+    Optional<ObjectEntity> findByIdAndActiveIsTrue(
+            @Param("id") String id);
 
     List<ObjectEntity> findAllByActiveIsTrue(Pageable pageable);
 
