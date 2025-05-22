@@ -1,6 +1,7 @@
 package ambient_intelligence.users.logic;
 
 import ambient_intelligence.data.UserEntity;
+
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
@@ -10,15 +11,17 @@ import jakarta.annotation.PostConstruct;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import ambient_intelligence.logic.UserServiceWithPagination;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UserLogicImpl implements UserService {
+public class UserLogicImpl implements UserServiceWithPagination {
     private UserCrud userCrud;
     private String sysId;
     private UserConverter userConverter;
@@ -61,6 +64,7 @@ public class UserLogicImpl implements UserService {
 
     @Transactional(readOnly = true)
     @Override
+    @Deprecated
     public List<UserBoundary> getAllUsers() {
         Iterable<UserEntity> it = userCrud.findAll();
 
@@ -125,6 +129,18 @@ public class UserLogicImpl implements UserService {
 
         return entity
                 .map(userConverter::fromEntity);
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserBoundary> getAllUsers(int size, int page) {
+    	return this.userCrud
+                .findAll(PageRequest.of(page, size, Sort.by("username").ascending())
+)
+                .stream()
+                .map(userConverter::fromEntity)
+                .toList();
+
     }
 
 }

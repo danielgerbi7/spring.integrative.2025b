@@ -6,6 +6,8 @@ import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.commands.interfaces.CommandCrud;
 import ambient_intelligence.data.CommandEntity;
 import ambient_intelligence.logic.CommandService;
+import ambient_intelligence.logic.CommandServiceWithPagination;
+import ambient_intelligence.objects.boundaries.ObjectBoundary;
 import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.logic.ObjectHelper;
 import ambient_intelligence.users.logic.UserHelper;
@@ -13,6 +15,8 @@ import jakarta.annotation.PostConstruct;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +26,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class CommandLogicImpl implements CommandService {
+public class CommandLogicImpl implements CommandServiceWithPagination {
     private CommandCrud commandCrud;
     private String sysId;
     private CommandConvertor convertor;
@@ -69,6 +73,7 @@ public class CommandLogicImpl implements CommandService {
 
     @Transactional(readOnly = true)
     @Override
+    @Deprecated
     public List<CommandBoundary> getAllCommandsHistory() {
         Iterable<CommandEntity> it = commandCrud.findAll();
 
@@ -98,6 +103,21 @@ public class CommandLogicImpl implements CommandService {
         else if (!ObjectHelper.isValidObject(command.getTargetObject().getId()))
         {
             throw new InvalidObjectException("Object id and System Id cannot be null");
-        }
+        }}
+        
+       
+        
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommandBoundary> getAllCommandsHistory(int size, int page) {
+        return commandCrud
+                .findAll(PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
     }
+
+    
+
+
 }
