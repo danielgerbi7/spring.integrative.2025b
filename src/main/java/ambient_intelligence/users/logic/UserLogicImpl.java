@@ -159,8 +159,7 @@ public class UserLogicImpl implements UserServiceWithPagination {
     @Transactional(readOnly = true)
     public List<UserBoundary> getAllUsers(int size, int page) {
     	return this.userCrud
-                .findAll(PageRequest.of(page, size, Sort.by("username").ascending())
-)
+                .findAll(PageRequest.of(page, size, Sort.Direction.ASC, "username", "userId"))
                 .stream()
                 .map(userConverter::fromEntity)
                 .toList();

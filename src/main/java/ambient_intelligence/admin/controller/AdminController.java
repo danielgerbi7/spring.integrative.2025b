@@ -11,9 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ambient_intelligence.logic.CommandServiceWithPagination;
 import ambient_intelligence.logic.UserServiceWithPagination;
 import ambient_intelligence.commands.boundaries.CommandBoundary;
-import ambient_intelligence.logic.CommandService;
 import ambient_intelligence.logic.ObjectService;
-import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
 
 @RestController
@@ -23,8 +21,6 @@ public class AdminController {
     private final Log logger = LogFactory.getLog(AdminController.class);
     private CommandServiceWithPagination  commandService;
     private UserServiceWithPagination userService;
-    //private UserService userService;
-   // private CommandService commandService;
     private ObjectService objectService;
 
     public AdminController(UserServiceWithPagination userService, ObjectService objectService, CommandServiceWithPagination commandService) {
