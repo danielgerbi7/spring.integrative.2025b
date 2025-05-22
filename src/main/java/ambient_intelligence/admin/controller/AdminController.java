@@ -1,29 +1,29 @@
 package ambient_intelligence.admin.controller;
 
-import ambient_intelligence.commands.boundaries.CommandBoundary;
-import ambient_intelligence.logic.CommandService;
-import ambient_intelligence.logic.ObjectService;
-import ambient_intelligence.logic.UserService;
-import ambient_intelligence.users.boundaries.UserBoundary;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import ambient_intelligence.logic.CommandServiceWithPagination;
+import ambient_intelligence.logic.UserServiceWithPagination;
+import ambient_intelligence.commands.boundaries.CommandBoundary;
+import ambient_intelligence.logic.ObjectService;
+import ambient_intelligence.users.boundaries.UserBoundary;
 
 @RestController
 @RequestMapping(path = {"/ambient-intelligence/admin"})
 public class AdminController {
 
     private final Log logger = LogFactory.getLog(AdminController.class);
-
-    private UserService userService;
-    private CommandService commandService;
+    private CommandServiceWithPagination  commandService;
+    private UserServiceWithPagination userService;
     private ObjectService objectService;
 
-    public AdminController(UserService userService, ObjectService objectService, CommandService commandService) {
+    public AdminController(UserServiceWithPagination userService, ObjectService objectService, CommandServiceWithPagination commandService) {
         this.userService = userService;
         this.objectService = objectService;
         this.commandService = commandService;
@@ -37,6 +37,7 @@ public class AdminController {
         userService.deleteAllUsers();
     }
 
+    
     @DeleteMapping(
             path = {"/objects"}
     )
@@ -57,18 +58,23 @@ public class AdminController {
             path = {"/users"},
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
-    public UserBoundary[] exportAllUsers() {
+    public UserBoundary[] exportAllUsers(
+    		@RequestParam(name="page" , required = false, defaultValue ="0") int page,
+    		@RequestParam(name="size" , required = false, defaultValue ="10") int size) {
         logger.info("*** getAllUsers");
-        return this.userService.getAllUsers().toArray(new UserBoundary[0]);
+        return this.userService.getAllUsers(size, page).toArray(new UserBoundary[0]);
     }
 
     @GetMapping(
             path = {"/commands"},
             produces = {MediaType.APPLICATION_JSON_VALUE}
     )
-    public CommandBoundary[] exportAllCommandsHistory() {
+    public CommandBoundary[] exportAllCommandsHistory(
+    		@RequestParam(name="page" , required = false, defaultValue ="0") int page,
+    		@RequestParam(name="size" , required = false, defaultValue ="10") int size) {
         logger.info("*** exportAllCommandsHistory");
-        return this.commandService.getAllCommandsHistory().toArray(new CommandBoundary[0]);
-    }
+        return this.commandService.getAllCommandsHistory(size, page).toArray(new CommandBoundary[0]);
+    
 
+}
 }
