@@ -14,6 +14,6 @@ public class ObjectHelper {
     }
 
     public static boolean isValidObject(ObjectId id) {
-        return id.getObjectId() != null && id.getSystemID() != null;
+        return id.getObjectId() != null && id.getSystemID() != null & !id.getObjectId().isEmpty() && !id.getSystemID().isEmpty();
     }
 }
