@@ -2,6 +2,7 @@ package ambient_intelligence.logic;
 
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
 
+
 import java.util.List;
 import java.util.Optional;
 

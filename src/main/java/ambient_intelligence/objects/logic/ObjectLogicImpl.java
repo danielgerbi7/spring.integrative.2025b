@@ -1,6 +1,7 @@
 package ambient_intelligence.objects.logic;
 
 import ambient_intelligence.data.ObjectEntity;
+
 import ambient_intelligence.data.RoleType;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.ObjectServiceWithSearch;
@@ -344,7 +345,10 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     @Transactional
     @Override
     public void deleteAllObjects(String userSystemID, String userEmail) {
-        //TODO: add admin check
+    	RoleType role = validateUser(userSystemID, userEmail);
+        if (role != RoleType.ADMIN) {
+            throw new UserUnauthorizedException("Only ADMIN can delete all objects");
+        }
         deleteAllObjects();
     }
 

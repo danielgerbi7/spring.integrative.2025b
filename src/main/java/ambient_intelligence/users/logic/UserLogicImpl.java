@@ -2,11 +2,15 @@ package ambient_intelligence.users.logic;
 
 import ambient_intelligence.data.UserEntity;
 
+
+import ambient_intelligence.data.RoleType;
 import ambient_intelligence.logic.UserService;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.error.UserBadRequestException;
+import ambient_intelligence.users.error.UserUnauthorizedException;
 import ambient_intelligence.users.interfaces.UserCrud;
+import ambient_intelligence.objects.logic.ObjectLogicImpl;
 import jakarta.annotation.PostConstruct;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -15,17 +19,21 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 import ambient_intelligence.logic.UserServiceWithPagination;
+import ambient_intelligence.logic.UserServiceWithSearch;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UserLogicImpl implements UserServiceWithPagination {
+public class UserLogicImpl implements UserServiceWithSearch {
     private UserCrud userCrud;
     private String sysId;
     private UserConverter userConverter;
     private final Log logger = LogFactory.getLog(UserLogicImpl.class);
+    @Autowired
+    private ObjectLogicImpl objectLogic;
 
     public UserLogicImpl(UserCrud userCrud , UserConverter userConverter) {
         this.userCrud = userCrud;
@@ -61,8 +69,19 @@ public class UserLogicImpl implements UserServiceWithPagination {
     @Transactional
     @Override
     public void deleteAllUsers() {
+    	userCrud.deleteAll();
+    }
+
+    @Transactional
+    @Override
+    public void deleteAllUsers(String userSystemID, String userEmail) {
+        RoleType role = objectLogic.validateUser(userSystemID, userEmail);
+        if (role != RoleType.ADMIN) {
+            throw new UserUnauthorizedException("Only ADMIN can delete all users");
+        }
         userCrud.deleteAll();
     }
+
 
     @Transactional(readOnly = true)
     @Override
@@ -164,6 +183,27 @@ public class UserLogicImpl implements UserServiceWithPagination {
                 .map(userConverter::fromEntity)
                 .toList();
 
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserBoundary> getAllUsers(int size, int page, String userSystemID, String userEmail) {
+        RoleType role = objectLogic.validateUser(userSystemID, userEmail);
+
+        if (role == RoleType.ADMIN) {
+            return getAllUsers( size,  page);
+        } else {
+            return getNonAdminUsers(size, page);
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserBoundary> getNonAdminUsers(int page, int size) {
+        return userCrud
+                .findAllByRoleNot(RoleType.ADMIN, PageRequest.of(page, size, Sort.Direction.ASC, "username", "userId"))
+                .stream()
+                .map(userConverter::fromEntity)
+                .toList();
     }
 
 }
