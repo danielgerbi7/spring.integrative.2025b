@@ -1,4 +1,4 @@
-package ambient_intelligence.objects.entities;
+package ambient_intelligence.patient_monitoring;
 
 import java.util.Date;
 
@@ -6,7 +6,7 @@ public class BedState {
     SensorData sensorData;
     Date timestamp;
     private patientStatus status;
-    private mode mode;
+    private SystemMode mode;
 
     public BedState() {
     }
@@ -35,10 +35,10 @@ public class BedState {
     public void setStatus(patientStatus status) {
         this.status = status;
     }
-    public mode getMode() {
+    public SystemMode getMode() {
         return mode;
     }
-    public void setMode(mode mode) {
+    public void setMode(SystemMode mode) {
         this.mode = mode;
     }
     public String toString() {
