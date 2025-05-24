@@ -4,17 +4,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ResponseStatus(code = HttpStatus.UNAUTHORIZED)
-public class UserNotExistException extends RuntimeException {
+public class UserUnauthorizedException extends RuntimeException {
 
-    public UserNotExistException(String message) {
+    public UserUnauthorizedException(String message) {
         super(message);
     }
 
-    public UserNotExistException(String message, Throwable cause) {
+    public UserUnauthorizedException(String message, Throwable cause) {
         super(message, cause);
     }
 
-    public UserNotExistException(Throwable cause) {
+    public UserUnauthorizedException(Throwable cause) {
         super(cause);
     }
 }

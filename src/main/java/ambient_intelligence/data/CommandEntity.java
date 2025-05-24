@@ -1,20 +1,18 @@
 package ambient_intelligence.data;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.Date;
 import java.util.Map;
 
-@Entity
-@Table(name = "commands")
+@Document(collection  = "commands")
 public class CommandEntity {
     @Id private String id;
     private String command;
-    @Temporal(TemporalType.TIMESTAMP)
     private Date invocationTimestamp;
     private String targetObject;
     private String invokedBy;
-    @Lob @Convert(converter = MapToJsonConverter.class)
     private Map<String, Object> commandAttributes;
 
     public CommandEntity() {

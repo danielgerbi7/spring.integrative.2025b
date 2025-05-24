@@ -2,6 +2,7 @@ package ambient_intelligence.objects.boundaries;
 
 
 import ambient_intelligence.objects.entities.ObjectId;
+import ambient_intelligence.users.entities.UserId;
 
 import java.util.Date;
 import java.util.Map;
@@ -19,9 +20,12 @@ public class ObjectBoundary {
     public ObjectBoundary() {
     }
 
-    public ObjectBoundary(String alias, String type) {
+    public ObjectBoundary(String alias, String type, String status, Boolean active, UserId userId) {
         this.alias = alias;
         this.type = type;
+        this.status = status;
+        this.active = active;
+        this.createdBy = new UserIdBoundary(userId);
     }
 
     public ObjectId getId() {

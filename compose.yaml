@@ -1,9 +1,9 @@
 services:
-  postgres:
-    image: 'postgres:latest'
+  mongo:
+    image: 'mongo:latest'
     environment:
-      - 'POSTGRES_DB=integrative.amit'
-      - 'POSTGRES_PASSWORD=amit'
-      - 'POSTGRES_USER=amit'
+      - 'MONGO_INITDB_DATABASE=integrative25b.amit.halaly'
+      - 'MONGO_INITDB_ROOT_USERNAME=amit'
+      - 'MONGO_INITDB_ROOT_PASSWORD=amit'
     ports:
-      - '1234:5432'
+      - '1234:27017'

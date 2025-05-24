@@ -4,6 +4,8 @@ import ambient_intelligence.users.entities.UserId;
 
 public class UserHelper {
 
+    public static final String ID_DELIM = ":";
+
     public static boolean isEmailValid(String email) {
         return email != null && !email.isEmpty(); //TODO: validate email address using regex
     }
@@ -13,7 +15,7 @@ public class UserHelper {
     }
 
     public static UserId getUserIdFromString(String userId) {
-        String[] parts = userId.split("-");
+        String[] parts = userId.split(ID_DELIM);
         if (parts.length != 2) {
             return new UserId(null);
         }

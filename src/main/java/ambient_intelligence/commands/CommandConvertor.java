@@ -13,6 +13,8 @@ import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.logic.UserHelper;
 import org.springframework.stereotype.Component;
 
+import static ambient_intelligence.users.logic.UserHelper.ID_DELIM;
+
 @Component
 public class CommandConvertor implements Convertor<CommandEntity, CommandBoundary> {
 
@@ -62,7 +64,7 @@ public class CommandConvertor implements Convertor<CommandEntity, CommandBoundar
         boundary.setCommandAttributes(entity.getCommandAttributes());
 
         if (entity.getId() != null) {
-            String[] commandId = entity.getId().split("-");
+            String[] commandId = entity.getId().split(ID_DELIM);
             boundary.setId(new CommandId(commandId[0], commandId[1]));
         }
         else {

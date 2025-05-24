@@ -5,31 +5,45 @@ import ambient_intelligence.commands.boundaries.CommandBoundary;
 import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.commands.interfaces.CommandCrud;
 import ambient_intelligence.data.CommandEntity;
-import ambient_intelligence.data.IdGeneratorEntity;
-import ambient_intelligence.logic.CommandService;
+import ambient_intelligence.data.RoleType;
+import ambient_intelligence.data.UserEntity;
+import ambient_intelligence.logic.CommandServiceWithUserValidation;
+import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.error.InvalidObjectException;
-import ambient_intelligence.objects.interfaces.IdGeneratorEntityCrud;
+import ambient_intelligence.objects.error.ObjectNotFoundException;
+import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.objects.logic.ObjectHelper;
+import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.users.error.UserUnauthorizedException;
+import ambient_intelligence.users.interfaces.UserCrud;
 import ambient_intelligence.users.logic.UserHelper;
 import jakarta.annotation.PostConstruct;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Service
-public class CommandLogicImpl implements CommandService {
+public class CommandLogicImpl implements CommandServiceWithUserValidation {
     private CommandCrud commandCrud;
-    private IdGeneratorEntityCrud idGenerator;
+    private UserCrud userCrud;
+    private ObjectCrud objectCrud;
     private String sysId;
     private CommandConvertor convertor;
+    private final Log logger = LogFactory.getLog(CommandLogicImpl.class);
 
-    public CommandLogicImpl(CommandCrud commandCrud, IdGeneratorEntityCrud idGenerator, CommandConvertor commandConvertor) {
+    public CommandLogicImpl(CommandCrud commandCrud, UserCrud userCrud, ObjectCrud objectCrud, CommandConvertor commandConvertor) {
         this.commandCrud = commandCrud;
-        this.idGenerator = idGenerator;
+        this.userCrud = userCrud;
+        this.objectCrud = objectCrud;
         this.convertor = commandConvertor;
     }
 
@@ -40,20 +54,18 @@ public class CommandLogicImpl implements CommandService {
 
     @PostConstruct
     public void init(){
-        System.err.println("*** CommandLogic loaded with: " + sysId);
+        logger.info("*** CommandLogic loaded with: " + sysId);
     }
 
     @Transactional
     @Override
     public List<Object> invokeCommand(CommandBoundary command) {
 
-        IdGeneratorEntity idEntity =
-                this.idGenerator.save(new IdGeneratorEntity());
-        command.setId(new CommandId(idEntity.getId().toString(), sysId));
-        command.getInvokedBy().getUserId().setSystemID(sysId);
-        this.idGenerator.delete(idEntity);
+        command.setId(new CommandId(UUID.randomUUID().toString(), sysId));
+        //command.getInvokedBy().getUserId().setSystemID(sysId);
         validateCommand(command);
-
+        validateUser(command.getInvokedBy().getUserId());
+        validateObject(command.getTargetObject().getId());
         CommandEntity entity = convertor.toEntity(command);
         entity.setInvocationTimestamp(new Date());
         commandCrud.save(entity);
@@ -63,14 +75,30 @@ public class CommandLogicImpl implements CommandService {
         return List.of(rv);
     }
 
+    @Transactional(readOnly = true)
+    public void validateObject(ObjectId id) {
+        objectCrud.findById(id.toString())
+                .orElseThrow(() ->
+                        new ObjectNotFoundException("No object to update with the id: " + id));
+    }
+    
     @Transactional
     @Override
     public void deleteAllCommands() {
+    	commandCrud.deleteAll();
+    }
+
+    @Transactional
+    @Override
+    public void deleteAllCommands(String userSystemID, String userEmail) {
+        validateAdminUser(userSystemID, userEmail);
         commandCrud.deleteAll();
     }
 
+
     @Transactional(readOnly = true)
     @Override
+    @Deprecated
     public List<CommandBoundary> getAllCommandsHistory() {
         Iterable<CommandEntity> it = commandCrud.findAll();
 
@@ -81,9 +109,41 @@ public class CommandLogicImpl implements CommandService {
         return rv;
     }
 
+    @Transactional(readOnly = true)
+    public void validateUser(UserId userId) {
+        if (userId.getSystemID() == null || userId.getEmail() == null) {
+            throw new UserUnauthorizedException("User system ID and email must be provided");
+        }
+
+        UserEntity user = userCrud.findById(userId.toString())
+                .orElseThrow(() -> new UserUnauthorizedException("User not found with email: " + userId.getEmail()));
+
+        RoleType role = user.getRole();
+
+        if (role != RoleType.END_USER) {
+            throw new UserUnauthorizedException("User does not have permission to perform this action");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void validateAdminUser(String userSystemID, String userEmail) {
+        if (userSystemID == null || userEmail == null) {
+            throw new UserUnauthorizedException("User system ID and email must be provided");
+        }
+
+        UserEntity user = userCrud.findById(new UserId(userEmail, userSystemID).toString())
+                .orElseThrow(() -> new UserUnauthorizedException("User not found with email: " + userEmail));
+
+        RoleType role = user.getRole();
+
+        if (role != RoleType.ADMIN) {
+            throw new UserUnauthorizedException("User does not have permission to perform this action");
+        }
+    }
+
     private void validateCommand(CommandBoundary command) {
 
-        if (command.getCommand() == null) {
+        if (command.getCommand() == null || command.getCommand().isEmpty()) {
             throw new InvalidObjectException("Must have a command");
         }
 
@@ -101,5 +161,22 @@ public class CommandLogicImpl implements CommandService {
         {
             throw new InvalidObjectException("Object id and System Id cannot be null");
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommandBoundary> getAllCommandsHistory(int size, int page) {
+        return commandCrud
+                .findAll(PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<CommandBoundary> getAllCommandsHistory(int size, int page, String userSystemID, String userEmail) {
+        validateAdminUser(userSystemID, userEmail);
+        return getAllCommandsHistory(size, page);
     }
 }

@@ -1,14 +1,13 @@
 package ambient_intelligence.data;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "users")
+@Document(collection = "users")
 public class UserEntity {
     @Id private String userId;
     private String username;
     private String avatar;
-    @Enumerated(EnumType.STRING)
     private RoleType role;
 
     public UserEntity() {

@@ -2,6 +2,8 @@ package ambient_intelligence.commands.entities;
 
 import java.util.Objects;
 
+import static ambient_intelligence.users.logic.UserHelper.ID_DELIM;
+
 public class CommandId {
     private String commandId;
 
@@ -36,7 +38,7 @@ public class CommandId {
 
     @Override
     public String toString() {
-        return commandId+"-"+systemID;
+        return commandId+ID_DELIM+systemID;
     }
 
     @Override

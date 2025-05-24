@@ -2,7 +2,7 @@ package ambient_intelligence.users.logic;
 
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.Convertor;
-import ambient_intelligence.objects.boundaries.UserIdBoundary;
+import ambient_intelligence.users.boundaries.NewUserBoundary;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import org.springframework.stereotype.Component;
@@ -44,5 +44,15 @@ public class UserConverter implements Convertor<UserEntity, UserBoundary> {
         return boundary;
     }
 
+    public UserBoundary fromNewUserBoundary(NewUserBoundary newUserBoundary) {
+        UserBoundary boundary = new UserBoundary();
+        boundary.setUserId(new UserId(newUserBoundary.getEmail()));
+
+        boundary.setUsername(newUserBoundary.getUsername());
+        boundary.setAvatar(newUserBoundary.getAvatar());
+        boundary.setRole(newUserBoundary.getRole());
+        return boundary;
+
+    }
 
 }
