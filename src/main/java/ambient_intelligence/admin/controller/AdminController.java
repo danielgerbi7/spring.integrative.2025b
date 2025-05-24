@@ -1,31 +1,25 @@
 package ambient_intelligence.admin.controller;
 
+import ambient_intelligence.commands.boundaries.CommandBoundary;
+import ambient_intelligence.logic.CommandServiceWithUserValidation;
+import ambient_intelligence.logic.ObjectServiceWithUserValidation;
+import ambient_intelligence.logic.UserServiceWithUserValidation;
+import ambient_intelligence.users.boundaries.UserBoundary;
 import org.apache.commons.logging.Log;
-
 import org.apache.commons.logging.LogFactory;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-import ambient_intelligence.logic.CommandServiceWithSearch;
-import ambient_intelligence.logic.UserServiceWithSearch;
-import ambient_intelligence.commands.boundaries.CommandBoundary;
-import ambient_intelligence.logic.ObjectService;
-import ambient_intelligence.users.boundaries.UserBoundary;
-import ambient_intelligence.logic.ObjectServiceWithSearch;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(path = {"/ambient-intelligence/admin"})
 public class AdminController {
 
     private final Log logger = LogFactory.getLog(AdminController.class);
-    private CommandServiceWithSearch  commandService;
-    private UserServiceWithSearch userService;
-    private ObjectServiceWithSearch objectService;
+    private CommandServiceWithUserValidation commandService;
+    private UserServiceWithUserValidation userService;
+    private ObjectServiceWithUserValidation objectService;
 
-    public AdminController(UserServiceWithSearch userService, ObjectServiceWithSearch objectService, CommandServiceWithSearch commandService) {
+    public AdminController(UserServiceWithUserValidation userService, ObjectServiceWithUserValidation objectService, CommandServiceWithUserValidation commandService) {
         this.userService = userService;
         this.objectService = objectService;
         this.commandService = commandService;

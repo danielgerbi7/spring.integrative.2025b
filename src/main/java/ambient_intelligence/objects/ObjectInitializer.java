@@ -47,6 +47,12 @@ public class ObjectInitializer implements CommandLineRunner {
 
         logger.info(test);
 
+        UserBoundary admin =
+                this.userService.createUser(new UserBoundary(new UserId("admin@gmail.com"),
+                        RoleType.ADMIN, "test"));
+
+        logger.info(admin);
+
 
         ObjectBoundary parent = this.objectService
                 .create(new ObjectBoundary("Hello World", "test", "test", false, op.getUserId()));

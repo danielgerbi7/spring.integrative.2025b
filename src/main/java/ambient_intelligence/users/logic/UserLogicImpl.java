@@ -1,16 +1,13 @@
 package ambient_intelligence.users.logic;
 
-import ambient_intelligence.data.UserEntity;
-
-
 import ambient_intelligence.data.RoleType;
-import ambient_intelligence.logic.UserService;
+import ambient_intelligence.data.UserEntity;
+import ambient_intelligence.logic.UserServiceWithUserValidation;
 import ambient_intelligence.users.boundaries.UserBoundary;
 import ambient_intelligence.users.entities.UserId;
 import ambient_intelligence.users.error.UserBadRequestException;
 import ambient_intelligence.users.error.UserUnauthorizedException;
 import ambient_intelligence.users.interfaces.UserCrud;
-import ambient_intelligence.objects.logic.ObjectLogicImpl;
 import jakarta.annotation.PostConstruct;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -19,21 +16,17 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
-import ambient_intelligence.logic.UserServiceWithPagination;
-import ambient_intelligence.logic.UserServiceWithSearch;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
-public class UserLogicImpl implements UserServiceWithSearch {
+public class UserLogicImpl implements UserServiceWithUserValidation {
     private UserCrud userCrud;
     private String sysId;
     private UserConverter userConverter;
     private final Log logger = LogFactory.getLog(UserLogicImpl.class);
-    @Autowired
-    private ObjectLogicImpl objectLogic;
 
     public UserLogicImpl(UserCrud userCrud , UserConverter userConverter) {
         this.userCrud = userCrud;
@@ -75,13 +68,25 @@ public class UserLogicImpl implements UserServiceWithSearch {
     @Transactional
     @Override
     public void deleteAllUsers(String userSystemID, String userEmail) {
-        RoleType role = objectLogic.validateUser(userSystemID, userEmail);
-        if (role != RoleType.ADMIN) {
-            throw new UserUnauthorizedException("Only ADMIN can delete all users");
-        }
+        validateAdminUser(userSystemID, userEmail);
         userCrud.deleteAll();
     }
 
+    @Transactional(readOnly = true)
+    public void validateAdminUser(String userSystemID, String userEmail) {
+        if (userSystemID == null || userEmail == null) {
+            throw new UserUnauthorizedException("User system ID and email must be provided");
+        }
+
+        UserEntity user = userCrud.findById(new UserId(userEmail, userSystemID).toString())
+                .orElseThrow(() -> new UserUnauthorizedException("User not found with email: " + userEmail));
+
+        RoleType role = user.getRole();
+
+        if (role != RoleType.ADMIN) {
+            throw new UserUnauthorizedException("User does not have permission to perform this action");
+        }
+    }
 
     @Transactional(readOnly = true)
     @Override
@@ -188,23 +193,10 @@ public class UserLogicImpl implements UserServiceWithSearch {
     @Override
     @Transactional(readOnly = true)
     public List<UserBoundary> getAllUsers(int size, int page, String userSystemID, String userEmail) {
-        RoleType role = objectLogic.validateUser(userSystemID, userEmail);
-
-        if (role == RoleType.ADMIN) {
-            return getAllUsers( size,  page);
-        } else {
-            return getNonAdminUsers(size, page);
-        }
+        validateAdminUser(userSystemID, userEmail);
+        return getAllUsers(size, page);
     }
 
-    @Transactional(readOnly = true)
-    public List<UserBoundary> getNonAdminUsers(int page, int size) {
-        return userCrud
-                .findAllByRoleNot(RoleType.ADMIN, PageRequest.of(page, size, Sort.Direction.ASC, "username", "userId"))
-                .stream()
-                .map(userConverter::fromEntity)
-                .toList();
-    }
 
 }
 

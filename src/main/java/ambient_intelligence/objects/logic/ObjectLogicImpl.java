@@ -1,7 +1,6 @@
 package ambient_intelligence.objects.logic;
 
 import ambient_intelligence.data.ObjectEntity;
-
 import ambient_intelligence.data.RoleType;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.ObjectServiceWithSearch;
@@ -345,11 +344,24 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     @Transactional
     @Override
     public void deleteAllObjects(String userSystemID, String userEmail) {
-    	RoleType role = validateUser(userSystemID, userEmail);
-        if (role != RoleType.ADMIN) {
-            throw new UserUnauthorizedException("Only ADMIN can delete all objects");
-        }
+    	validateAdminUser(userSystemID, userEmail);
         deleteAllObjects();
+    }
+
+    @Transactional(readOnly = true)
+    public void validateAdminUser(String userSystemID, String userEmail) {
+        if (userSystemID == null || userEmail == null) {
+            throw new UserUnauthorizedException("User system ID and email must be provided");
+        }
+
+        UserEntity user = userCrud.findById(new UserId(userEmail, userSystemID).toString())
+                .orElseThrow(() -> new UserUnauthorizedException("User not found with email: " + userEmail));
+
+        RoleType role = user.getRole();
+
+        if (role != RoleType.ADMIN) {
+            throw new UserUnauthorizedException("User does not have permission to perform this action");
+        }
     }
 
     @Transactional
