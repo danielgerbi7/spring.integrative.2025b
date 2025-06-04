@@ -28,6 +28,11 @@ public class ObjectBoundary {
         this.createdBy = new UserIdBoundary(userId);
     }
 
+    public ObjectBoundary(String alias, String type, String status, Boolean active, UserId userId, Map<String, Object> objectDetails) {
+        this(alias, type, status, active, userId);
+        this.objectDetails = objectDetails;
+    }
+
     public ObjectId getId() {
         return id;
     }
