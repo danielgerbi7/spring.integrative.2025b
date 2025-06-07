@@ -462,6 +462,34 @@ public class ObjectLogicImpl implements ObjectServiceWithSearch {
     }
 
     @Transactional(readOnly = true)
+    @Override
+    public List<ObjectBoundary> searchByTypeAndAlias(String type, String alias, int size, int page, String userSystemID, String userEmail) {
+        RoleType role = validateUser(userSystemID, userEmail);
+
+        if(role == RoleType.OPERATOR){
+            return searchByTypeAndAlias(type, alias, size, page);
+        }else{
+            return searchActiveByTypeAndAlias(type, alias, size, page);
+        }
+    }
+
+    private List<ObjectBoundary> searchActiveByTypeAndAlias(String type, String alias, int size, int page) {
+        return objectCrud.findAllByTypeAndAliasAndActiveIsTrue(type, alias,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    private List<ObjectBoundary> searchByTypeAndAlias(String type, String alias, int size, int page) {
+        return objectCrud.findAllByTypeAndAlias(type, alias,
+                        PageRequest.of(page, size, Sort.Direction.DESC, "id"))
+                .stream()
+                .map(convertor::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<ObjectBoundary> searchActiveByTypeAndStatus(String type, String status, int size, int page) {
         return objectCrud.findAllByTypeAndStatusAndActiveIsTrue(type, status,
                         PageRequest.of(page, size, Sort.Direction.DESC, "id"))

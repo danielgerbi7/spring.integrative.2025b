@@ -8,18 +8,17 @@ import ambient_intelligence.data.CommandEntity;
 import ambient_intelligence.data.RoleType;
 import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.logic.CommandServiceWithUserValidation;
-import ambient_intelligence.logic.ObjectService;
+import ambient_intelligence.logic.ObjectServiceWithSearch;
 import ambient_intelligence.objects.boundaries.ObjectBoundary;
 import ambient_intelligence.objects.entities.ObjectId;
 import ambient_intelligence.objects.error.InvalidObjectException;
 import ambient_intelligence.objects.error.ObjectNotFoundException;
 import ambient_intelligence.objects.interfaces.ObjectCrud;
 import ambient_intelligence.objects.logic.ObjectHelper;
-import ambient_intelligence.patient_monitoring.AbnormalEvent;
-import ambient_intelligence.patient_monitoring.BedState;
-import ambient_intelligence.patient_monitoring.CommandType;
-import ambient_intelligence.patient_monitoring.NurseReport;
+import ambient_intelligence.patient_monitoring.*;
+import ambient_intelligence.patient_monitoring.boundaries.UserDetails;
 import ambient_intelligence.users.entities.UserId;
+import ambient_intelligence.users.error.UserNotFoundException;
 import ambient_intelligence.users.error.UserUnauthorizedException;
 import ambient_intelligence.users.interfaces.UserCrud;
 import ambient_intelligence.users.logic.UserHelper;
@@ -42,14 +41,15 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
     private ObjectCrud objectCrud;
     private ObjectMapper jackson;
 
-    private ObjectService objectService;
-
+    private ObjectServiceWithSearch objectService;
 
     private String sysId;
     private CommandConvertor convertor;
     private final Log logger = LogFactory.getLog(CommandLogicImpl.class);
 
-    public CommandLogicImpl(CommandCrud commandCrud, UserCrud userCrud, ObjectCrud objectCrud, CommandConvertor commandConvertor, ObjectService objectService) {
+    public CommandLogicImpl(CommandCrud commandCrud, UserCrud userCrud, ObjectCrud objectCrud,
+                            CommandConvertor commandConvertor,
+                            ObjectServiceWithSearch objectService) {
         this.commandCrud = commandCrud;
         this.userCrud = userCrud;
         this.objectCrud = objectCrud;
@@ -86,6 +86,10 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
         try {
             switch (CommandType.valueOf(entity.getCommand()))
             {
+                case REGISTER_NEW_USER:
+                    ObjectBoundary newUserDetails = linkUserToSystem(user, entity.getCommandAttributes());
+                    rv.add(newUserDetails);
+                    break;
                 case REGISTER_CURRENT_BED_STATE:
                     registerBedState(entity.getCommandAttributes(), user);
                     break;
@@ -97,11 +101,13 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
                     ObjectBoundary report = submitReport(entity.getCommandAttributes(), user, entity.getTargetObject());
                     rv.add(report);
                     break;
+                case BIND_PATIENT_TO_NURSE:
+                    bindPatientToNurse(user, entity.getTargetObject());
+                    break;
                 case GET_EVENT_HISTORY:
                     break;
                 case GET_PATIENT_HISTORY:
                     break;
-
             }
 
         } catch (IllegalArgumentException e) {
@@ -117,30 +123,75 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
         return rv;
     }
 
+    private void bindPatientToNurse(UserEntity nurse, String patientObjId) {
+        UserId nurseId = UserHelper.getUserIdFromString(nurse.getUserId());
+
+        ObjectBoundary nurseObj;
+
+        try {
+            nurseObj = objectService.searchByAlias(nurseId.getEmail(), 1, 0, nurseId.getSystemID(), nurseId.getEmail()).getFirst();
+        } catch (NoSuchElementException e) {
+            throw new UserNotFoundException("could find nurse with email: " + nurseId.getEmail());
+        }
+
+        ObjectId patientId = ObjectHelper.StringToObjectID(patientObjId);
+        objectService.bindObject(nurseObj.getId().getSystemID(), nurseObj.getId().getObjectId(), patientId.getSystemID(), patientId.getObjectId());
+
+//        ObjectBoundary obj = objectService
+//                .getSpecificObject(patientId.getSystemID(), patientId.getObjectId(), nurseId.getSystemID(), nurseId.getEmail())
+//                .orElseThrow(() -> new ObjectNotFoundException("object with id: " + patientId.getObjectId() + " was not found"));
+    }
+
+    private ObjectBoundary linkUserToSystem(UserEntity userToLink, Map<String, Object> userDetails) {
+
+        UserId id = UserHelper.getUserIdFromString(userToLink.getUserId());
+
+        UserDetails details = findKeyInMap(userDetails, "userDetails", UserDetails.class);
+        ObjectBoundary user = objectService.create(new ObjectBoundary(id.getEmail(), "user_details", details.getType().name(), true,
+                id, userDetails));
+
+        return user;
+    }
+
     private ObjectBoundary submitReport(Map<String, Object> nurseReport, UserEntity nurse, String abnormalEvent) {
-        //TODO: validate nurse
+
+        UserId id = UserHelper.getUserIdFromString(nurse.getUserId());
+
+        //validate nurse
+        UserDetails details = getUserDetailsFromID(id);
+        if(details.getType() != UserType.NURSE)
+            throw new UserUnauthorizedException("Only nurses can preform this action");
 
         // create nurse report object
         NurseReport report = findKeyInMap(nurseReport, "nurseReport", NurseReport.class);
         ObjectBoundary obj = objectService
-                .create(new ObjectBoundary(nurse.getUsername()+"'s report", "nurse_report", report.getSeverity().name(), true,
-                        UserHelper.getUserIdFromString(nurse.getUserId()), nurseReport));
+                .create(new ObjectBoundary(id.getEmail(), "nurse_report", report.getSeverity().name(), true, id, nurseReport));
         logger.info(obj);
 
         ObjectId event = ObjectHelper.StringToObjectID(abnormalEvent);
 
         // link to abnormal event
         objectService.bindObject(event.getSystemID(), event.getObjectId(), obj.getId().getSystemID(), obj.getId().getObjectId());
-
         return obj;
+    }
+
+    private UserDetails getUserDetailsFromID(UserId nurse) {
+        ObjectBoundary nurseDetails;
+        try {
+            nurseDetails = objectService.searchByTypeAndAlias("user_details", nurse.getEmail(), 1, 0, nurse.getSystemID(), nurse.getEmail()).getFirst();
+        } catch (NoSuchElementException e) {
+            throw new UserNotFoundException("could find nurse with email: " + nurse.getEmail());
+        }
+        return findKeyInMap(nurseDetails.getObjectDetails(), "userDetails", UserDetails.class);
     }
 
     private ObjectBoundary registerAbnormalEvent(Map<String, Object> abnormalEvent, UserEntity patient) {
         AbnormalEvent event = findKeyInMap(abnormalEvent, "abnormalEvent", AbnormalEvent.class);
+        UserId id = UserHelper.getUserIdFromString(patient.getUserId());
 
         ObjectBoundary obj = objectService
-                .create(new ObjectBoundary(patient.getUsername()+"'s abnormal event", "abnormal_event", event.getDiagnostic(), true,
-                        UserHelper.getUserIdFromString(patient.getUserId()), abnormalEvent));
+                .create(new ObjectBoundary(id.getEmail(), "abnormal_event", event.getDiagnostic(), true,
+                        id, abnormalEvent));
 
         logger.info(obj);
 
@@ -150,10 +201,11 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
     @Transactional
     void registerBedState(Map<String, Object> bedState, UserEntity patient) {
         BedState state = findKeyInMap(bedState, "bedState", BedState.class);
+        UserId id = UserHelper.getUserIdFromString(patient.getUserId());
 
         ObjectBoundary obj = objectService
-                .create(new ObjectBoundary(patient.getUsername()+"'s bed_state", "bed_state", state.getStatus().name(), true,
-                        UserHelper.getUserIdFromString(patient.getUserId()), bedState));
+                .create(new ObjectBoundary(id.getEmail(), "bed_state", state.getStatus().name(), true,
+                        id, bedState));
 
         logger.info(obj);
     }
