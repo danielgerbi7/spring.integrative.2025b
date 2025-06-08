@@ -104,6 +104,10 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
                 case BIND_PATIENT_TO_NURSE:
                     bindPatientToNurse(user, entity.getTargetObject());
                     break;
+                case LOGIN:
+                    ObjectBoundary usr = login(user, entity.getCommandAttributes());
+                    rv.add(usr);
+                    break;
                 case GET_EVENT_HISTORY:
                     break;
                 case GET_PATIENT_HISTORY:
@@ -121,6 +125,24 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
         }
 
         return rv;
+    }
+
+    private ObjectBoundary login(UserEntity user, Map<String, Object> userDetails) {
+        UserId id = UserHelper.getUserIdFromString(user.getUserId());
+
+        ObjectBoundary obj = getUserDetailObject(id);
+        UserDetails details  = findKeyInMap(obj.getObjectDetails(), "userDetails", UserDetails.class);
+        UserDetails detailsFromClient = findKeyInMap(userDetails, "userDetails", UserDetails.class);
+
+        if(details.getType() != detailsFromClient.getType()){
+            throw new UserNotFoundException("Type Mismatch: user: "+ id.getEmail()+ " tried to login as type: " + detailsFromClient.getType());
+        }
+
+/*        if(!details.getPasswordHash().equals(detailsFromClient.getPasswordHash())){
+            throw new UserNotFoundException("email and password didn't match");
+        }*/
+
+        return obj;
     }
 
     private void bindPatientToNurse(UserEntity nurse, String patientObjId) {
@@ -175,14 +197,19 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
         return obj;
     }
 
-    private UserDetails getUserDetailsFromID(UserId nurse) {
-        ObjectBoundary nurseDetails;
+    private ObjectBoundary getUserDetailObject(UserId uid){
+        ObjectBoundary details;
         try {
-            nurseDetails = objectService.searchByTypeAndAlias("user_details", nurse.getEmail(), 1, 0, nurse.getSystemID(), nurse.getEmail()).getFirst();
+            details = objectService.searchByTypeAndAlias("user_details", uid.getEmail(), 1, 0, uid.getSystemID(), uid.getEmail()).getFirst();
         } catch (NoSuchElementException e) {
-            throw new UserNotFoundException("could find nurse with email: " + nurse.getEmail());
+            throw new UserNotFoundException("could find user with email: " + uid.getEmail());
         }
-        return findKeyInMap(nurseDetails.getObjectDetails(), "userDetails", UserDetails.class);
+        return details;
+    }
+
+    private UserDetails getUserDetailsFromID(UserId uid) {
+        ObjectBoundary details = getUserDetailObject(uid);
+        return findKeyInMap(details.getObjectDetails(), "userDetails", UserDetails.class);
     }
 
     private ObjectBoundary registerAbnormalEvent(Map<String, Object> abnormalEvent, UserEntity patient) {

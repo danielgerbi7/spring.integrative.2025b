@@ -9,8 +9,8 @@ public class PatientUserDetails extends UserDetails{
     public PatientUserDetails() {
     }
 
-    public PatientUserDetails(UserType type, int roomNumber) {
-        super(type);
+    public PatientUserDetails(UserType type, String passwordHash, int roomNumber) {
+        super(type, passwordHash);
         this.roomNumber = roomNumber;
     }
 

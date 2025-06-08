@@ -16,6 +16,8 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -26,6 +28,8 @@ public class SystemInitializer implements CommandLineRunner {
     private ObjectService objectService;
     private UserService userService;
     private CommandService commandService;
+    PasswordEncoder passwordEncoder;
+
 
 
     private final Log logger = LogFactory.getLog(SystemInitializer.class);
@@ -34,6 +38,8 @@ public class SystemInitializer implements CommandLineRunner {
         this.objectService = objectService;
         this.userService = userService;
         this.commandService = commandService;
+        this.passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+
     }
 
     @Override
@@ -65,8 +71,11 @@ public class SystemInitializer implements CommandLineRunner {
         ObjectBoundary temp = this.objectService
                 .create(new ObjectBoundary("temp", "temp", "temp", true, nurse.getUserId()));
 
-        UserDetails nurseDetails = new UserDetails(UserType.NURSE);
-        UserDetails patientDetails = new PatientUserDetails(UserType.PATIENT, 40);
+        String patientHash = passwordEncoder.encode("1234");
+        String nurseHash = passwordEncoder.encode("1234");
+
+        UserDetails nurseDetails = new UserDetails(UserType.NURSE, nurseHash);
+        UserDetails patientDetails = new PatientUserDetails(UserType.PATIENT, patientHash, 40);
 
         Object nurseObj = commandService.invokeCommand(new CommandBoundary(CommandType.REGISTER_NEW_USER.name(),
                 new UserIdBoundary(nurse.getUserId()),
