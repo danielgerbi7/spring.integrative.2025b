@@ -1,30 +1,22 @@
 package ambient_intelligence.users.boundaries;
 
 import ambient_intelligence.data.RoleType;
-import ambient_intelligence.data.UserEntity;
 import ambient_intelligence.users.entities.UserId;
 
 public class UserBoundary {
     private UserId userId;
+    private RoleType role;
     private String username;
     private String avatar;
-    private RoleType role;
 
     public UserBoundary() {
     }
 
-    public UserBoundary(UserEntity entity){
-
-        if (entity.getUserId() != null) {
-            this.userId = entity.getUserId();
-        }else {
-            this.userId = new UserId(null);
-        }
-
-        this.role = entity.getRole();
-        this.username = entity.getUsername();
-        this.avatar = entity.getAvatar();
-
+    public UserBoundary(UserId userId, RoleType role, String username) {
+        this.role = role;
+        this.userId = userId;
+        this.username = username;
+        this.avatar = "test";
     }
 
     public RoleType getRole() {
@@ -59,24 +51,9 @@ public class UserBoundary {
         this.userId = userId;
     }
 
-    public UserEntity toEntity(){
-        UserEntity entity = new UserEntity();
-
-        if (this.getUserId() != null) {
-            entity.setUserId(this.getUserId());
-        } else {
-            entity.setUserId(new UserId(null));
-        }
-
-        entity.setRole(this.role);
-        entity.setUsername(this.username);
-        entity.setAvatar(this.avatar);
-
-        return entity;
-    }
 
     public String toString() {
-        return "{userID=" + userId.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
+        return "{userID=" + userId + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
     }
 }
 

@@ -1,16 +1,22 @@
 package ambient_intelligence.commands.entities;
 
-import org.springframework.beans.factory.annotation.Value;
-
 import java.util.Objects;
+
+import static ambient_intelligence.users.logic.UserHelper.ID_DELIM;
 
 public class CommandId {
     private String commandId;
 
-    @Value("${spring.application.name}")
     private String systemID;
 
+    public CommandId(){}
+
     public CommandId(String commandId) {
+        this.commandId = commandId;
+    }
+
+    public CommandId(String systemID, String commandId) {
+        this.systemID = systemID;
         this.commandId = commandId;
     }
 
@@ -32,10 +38,7 @@ public class CommandId {
 
     @Override
     public String toString() {
-        return "{" +
-                "CommandId='" + commandId +
-                ", systemID='" + systemID +
-                '}';
+        return commandId+ID_DELIM+systemID;
     }
 
     @Override

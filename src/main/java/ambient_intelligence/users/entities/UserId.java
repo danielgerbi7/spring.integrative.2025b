@@ -1,25 +1,28 @@
 package ambient_intelligence.users.entities;
-
-import org.springframework.beans.factory.annotation.Value;
+import ambient_intelligence.users.error.UserBadRequestException;
 
 import java.util.Objects;
+import java.util.regex.Pattern;
+
+import static ambient_intelligence.users.logic.UserHelper.ID_DELIM;
 
 public class UserId {
-    private String email;
+    // Email validation regex
+    private static final String EMAIL_REGEX = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$";
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(EMAIL_REGEX);
 
-    @Value("${spring.application.name}")
+    private String email;
     private String systemID;
 
-    public UserId(){
-
+    public UserId() {
     }
 
     public UserId(String email) {
-        this.email = email;
+        setEmail(email);
     }
 
     public UserId(String email, String systemID) {
-        this.email = email;
+        setEmail(email);
         this.systemID = systemID;
     }
 
@@ -28,8 +31,12 @@ public class UserId {
     }
 
     public void setEmail(String email) {
+        if (!isValidEmail(email)) {
+            throw new UserBadRequestException("Invalid email format: " + email);
+        }
         this.email = email;
     }
+
 
     public String getSystemID() {
         return systemID;
@@ -39,12 +46,13 @@ public class UserId {
         this.systemID = systemID;
     }
 
+    private boolean isValidEmail(String email) {
+        return email != null && EMAIL_PATTERN.matcher(email).matches();
+    }
+
     @Override
     public String toString() {
-        return "{" +
-                "email='" + email +
-                ", systemID='" + systemID +
-                '}';
+        return email + ID_DELIM + systemID;
     }
 
     @Override

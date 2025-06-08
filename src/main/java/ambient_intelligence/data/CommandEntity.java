@@ -1,31 +1,28 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.commands.entities.CommandId;
-import ambient_intelligence.objects.entities.ObjectId;
-import ambient_intelligence.users.entities.UserId;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.keyvalue.annotation.KeySpace;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.Date;
 import java.util.Map;
 
-@KeySpace("commands")
+@Document(collection  = "commands")
 public class CommandEntity {
-    @Id private CommandId id;
+    @Id private String id;
     private String command;
-    private ObjectId targetObject;
     private Date invocationTimestamp;
-    private UserId invokedBy;
+    private String targetObject;
+    private String invokedBy;
     private Map<String, Object> commandAttributes;
 
     public CommandEntity() {
     }
 
-    public CommandId getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(CommandId id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -37,11 +34,11 @@ public class CommandEntity {
         this.command = command;
     }
 
-    public ObjectId getTargetObject() {
+    public String getTargetObject() {
         return targetObject;
     }
 
-    public void setTargetObject(ObjectId targetObject) {
+    public void setTargetObject(String targetObject) {
         this.targetObject = targetObject;
     }
 
@@ -53,11 +50,11 @@ public class CommandEntity {
         this.invocationTimestamp = invocationTimestamp;
     }
 
-    public UserId getInvokedBy() {
+    public String getInvokedBy() {
         return invokedBy;
     }
 
-    public void setInvokedBy(UserId invokedBy) {
+    public void setInvokedBy(String invokedBy) {
         this.invokedBy = invokedBy;
     }
 

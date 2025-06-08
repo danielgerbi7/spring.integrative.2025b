@@ -1,13 +1,12 @@
 package ambient_intelligence.objects.entities;
 
-import org.springframework.beans.factory.annotation.Value;
-
 import java.util.Objects;
+
+import static ambient_intelligence.users.logic.UserHelper.ID_DELIM;
 
 public class ObjectId {
     private String objectId;
 
-    @Value("${spring.application.name}")
     private String systemID;
 
     public ObjectId(){
@@ -41,10 +40,7 @@ public class ObjectId {
 
     @Override
     public String toString() {
-        return "{" +
-                "objectId='" + objectId +
-                ", systemID='" + systemID +
-                '}';
+        return objectId + ID_DELIM + systemID;
     }
 
     @Override

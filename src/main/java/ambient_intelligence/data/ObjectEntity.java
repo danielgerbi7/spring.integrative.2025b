@@ -1,42 +1,50 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.objects.entities.ObjectId;
-import ambient_intelligence.objects.entities.ObjectStatus;
-import ambient_intelligence.objects.entities.ObjectType;
-import ambient_intelligence.users.entities.UserId;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.keyvalue.annotation.KeySpace;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.Date;
 import java.util.Map;
 
-@KeySpace("objects")
+@Document(collection = "objects")
 public class ObjectEntity {
-    @Id private ObjectId id;
-    private ObjectType type;
+    @Id private String id;
+    private String type;
     private String alias;
-    private ObjectStatus status;
+    private String status;
     private Boolean active;
     private Date creationTimestamp;
-    private UserId createdBy;
+    private String createdBy;
     private Map<String, Object> objectDetails;
+
+    @DBRef
+    private ObjectEntity parent;
 
     public ObjectEntity() {
     }
 
-    public ObjectId getId() {
+    public ObjectEntity getParent() {
+        return parent;
+    }
+
+    public void setParent(ObjectEntity parent) {
+        this.parent = parent;
+    }
+
+    public String getId() {
         return id;
     }
 
-    public void setId(ObjectId id) {
+    public void setId(String id) {
         this.id = id;
     }
 
-    public ObjectType getType() {
+    public String getType() {
         return type;
     }
 
-    public void setType(ObjectType type) {
+    public void setType(String type) {
         this.type = type;
     }
 
@@ -48,11 +56,11 @@ public class ObjectEntity {
         this.alias = alias;
     }
 
-    public ObjectStatus getStatus() {
+    public String getStatus() {
         return status;
     }
 
-    public void setStatus(ObjectStatus status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 
@@ -72,11 +80,11 @@ public class ObjectEntity {
         this.creationTimestamp = creationTimestamp;
     }
 
-    public UserId getCreatedBy() {
+    public String getCreatedBy() {
         return createdBy;
     }
 
-    public void setCreatedBy(UserId createdBy) {
+    public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
     }
 
@@ -91,14 +99,15 @@ public class ObjectEntity {
     @Override
     public String toString() {
         return "{" +
-                "id=" + id +
-                ", type=" + type +
+                "id='" + id +
+                ", type='" + type +
                 ", alias='" + alias +
-                ", status=" + status +
+                ", status='" + status +
                 ", active=" + active +
                 ", creationTimestamp=" + creationTimestamp +
-                ", createdBy=" + createdBy +
+                ", createdBy='" + createdBy +
                 ", objectDetails=" + objectDetails +
+                ", parent=" + parent +
                 '}';
     }
 }

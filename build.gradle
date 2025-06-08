@@ -1,15 +1,15 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.4.4'
+	id 'org.springframework.boot' version '3.5.0'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'il.ac.afeka.integrative'
-version = 'sprint3.0'
+version = 'sprint5.0'
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)
+		languageVersion = JavaLanguageVersion.of(21)
 	}
 }
 
@@ -20,25 +20,30 @@ repositories {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 
-	//removed key-value store dependency
-	implementation 'org.springframework.data:spring-data-keyvalue'
+	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
 
-	// appended Spring Data JPA for RDB integration
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	//removed key-value store dependency
+	//implementation 'org.springframework.data:spring-data-keyvalue'
+
+	// removed Spring Data JPA for RDB integration
+	//implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
 	// https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui
-	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.6'
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8'
 
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
 	// appended integration with Docker and Docker Compose
 	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
 
-	// appended RDB drivers
-	runtimeOnly 'com.h2database:h2'
-	runtimeOnly 'org.postgresql:postgresql'
+	// removed RDB drivers
+//	runtimeOnly 'com.h2database:h2'
+//	runtimeOnly 'org.postgresql:postgresql'
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testImplementation 'org.testcontainers:mongodb'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

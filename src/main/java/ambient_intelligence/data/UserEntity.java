@@ -1,12 +1,11 @@
 package ambient_intelligence.data;
 
-import ambient_intelligence.users.entities.UserId;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.keyvalue.annotation.KeySpace;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@KeySpace("users")
+@Document(collection = "users")
 public class UserEntity {
-    @Id private UserId userId;
+    @Id private String userId;
     private String username;
     private String avatar;
     private RoleType role;
@@ -14,11 +13,11 @@ public class UserEntity {
     public UserEntity() {
     }
 
-    public UserId getUserId() {
+    public String getUserId() {
         return userId;
     }
 
-    public void setUserId(UserId userId) {
+    public void setUserId(String userId) {
         this.userId = userId;
     }
 
@@ -47,6 +46,6 @@ public class UserEntity {
     }
 
     public String toString() {
-        return "{userID=" + userId.toString() + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
+        return "{userID=" + userId + ", username=" + username + ", avatar=" + avatar + ", role=" + role + "}";
     }
 }
