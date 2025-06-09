@@ -194,6 +194,10 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
 
         // link to abnormal event
         objectService.bindObject(event.getSystemID(), event.getObjectId(), obj.getId().getSystemID(), obj.getId().getObjectId());
+
+        objectService.updateObject(event.getSystemID(), event.getObjectId(), new ObjectBoundary(false));
+        logger.info("abnormal event closed and saved");
+
         return obj;
     }
 
