@@ -6,8 +6,8 @@ public class SensorData {
 
     public SensorData() {
     }
-    public SensorData(double presureLevel, double soundLevel, double moistureLevel) {
-        this.pressureLevel = presureLevel;
+    public SensorData(double pressureLevel, double soundLevel, double moistureLevel) {
+        this.pressureLevel = pressureLevel;
         this.soundLevel = soundLevel;
     }
     public double getPressureLevel() {
@@ -22,9 +22,10 @@ public class SensorData {
     public void setSoundLevel(double soundLevel) {
         this.soundLevel = soundLevel;
     }
+
     public String toString() {
         return "SensorData{" +
-                "Presure Level=" + pressureLevel +
+                "Pressure Level=" + pressureLevel +
                 ", Sound Level=" + soundLevel +
                 '}';
     }

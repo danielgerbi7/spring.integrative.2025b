@@ -1,5 +1,5 @@
 package ambient_intelligence.patient_monitoring;
 
-public enum patientStatus {
+public enum PatientStatus {
     laysDown, gettingUp, up, fell
 }
