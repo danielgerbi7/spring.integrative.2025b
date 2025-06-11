@@ -79,6 +79,7 @@ public class CommandBoundary {
                 "id=" + id +
                 ", command='" + command +
                 ", targetObject=" + targetObject +
+                ", invokedBy=" + invokedBy +
                 ", invocationTimestamp=" + invocationTimestamp +
                 ", commandAttributes=" + commandAttributes +
                 '}';
