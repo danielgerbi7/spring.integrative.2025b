@@ -6,7 +6,7 @@ public class SensorData {
 
     public SensorData() {
     }
-    public SensorData(double pressureLevel, double soundLevel, double moistureLevel) {
+    public SensorData(double pressureLevel, double soundLevel) {
         this.pressureLevel = pressureLevel;
         this.soundLevel = soundLevel;
     }
