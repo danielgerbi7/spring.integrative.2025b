@@ -54,6 +54,11 @@ public class SystemInitializer implements CommandLineRunner {
                 this.userService.createUser(new UserBoundary(new UserId("y@gmail.com"),
                         RoleType.OPERATOR, "yarden"));
 
+        ObjectBoundary hospital = this.objectService.create(
+                new ObjectBoundary("y@gmail.com", "hospital", "online", true, op.getUserId()));
+
+        logger.info(hospital);
+
         logger.info(op);
 
         UserBoundary nurse =
@@ -68,8 +73,8 @@ public class SystemInitializer implements CommandLineRunner {
 
         logger.info(patient);
 
-        ObjectBoundary temp = this.objectService
-                .create(new ObjectBoundary("temp", "temp", "temp", true, nurse.getUserId()));
+        /*ObjectBoundary temp = this.objectService
+                .create(new ObjectBoundary("temp", "temp", "temp", true, nurse.getUserId()));*/
 
         String patientHash = passwordEncoder.encode("1234");
         String nurseHash = passwordEncoder.encode("1234");
@@ -79,7 +84,7 @@ public class SystemInitializer implements CommandLineRunner {
 
         Object nurseObj = commandService.invokeCommand(new CommandBoundary(CommandType.REGISTER_NEW_USER.name(),
                 new UserIdBoundary(nurse.getUserId()),
-                new TargetObjectBoundary(temp.getId()),
+                new TargetObjectBoundary(hospital.getId()),
                 Map.of("userDetails", nurseDetails)))
                 .getFirst();
 
@@ -87,7 +92,7 @@ public class SystemInitializer implements CommandLineRunner {
 
         Object patientObj = commandService.invokeCommand(new CommandBoundary(CommandType.REGISTER_NEW_USER.name(),
                         new UserIdBoundary(patient.getUserId()),
-                        new TargetObjectBoundary(temp.getId()),
+                        new TargetObjectBoundary(hospital.getId()),
                         Map.of("userDetails", patientDetails)))
                 .getFirst();
 

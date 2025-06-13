@@ -108,10 +108,6 @@ public class CommandLogicImpl implements CommandServiceWithUserValidation {
                     ObjectBoundary usr = login(user, entity.getCommandAttributes());
                     rv.add(usr);
                     break;
-                case GET_EVENT_HISTORY:
-                    break;
-                case GET_PATIENT_HISTORY:
-                    break;
             }
 
         } catch (IllegalArgumentException e) {
