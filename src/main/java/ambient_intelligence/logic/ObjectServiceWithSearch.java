@@ -10,4 +10,5 @@ public interface ObjectServiceWithSearch extends ObjectServiceWithUserValidation
     List<ObjectBoundary> searchByType(String type, int size, int page, String userSystemID, String userEmail);
     List<ObjectBoundary> searchByStatus(String status, int size, int page, String userSystemID, String userEmail);
     List<ObjectBoundary> searchByTypeAndStatus(String type, String status, int size, int page, String userSystemID, String userEmail);
+    List<ObjectBoundary> searchByTypeAndAlias(String type, String status, int size, int page, String userSystemID, String userEmail);
 }

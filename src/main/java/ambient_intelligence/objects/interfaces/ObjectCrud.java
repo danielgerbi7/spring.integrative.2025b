@@ -37,4 +37,7 @@ public interface ObjectCrud extends MongoRepository<ObjectEntity, String> {
     List<ObjectEntity> findAllByTypeAndStatus(@Param("type") String type, @Param("status") String status, Pageable pageable);
     List<ObjectEntity> findAllByTypeAndStatusAndActiveIsTrue(@Param("type") String type, @Param("status") String status, Pageable pageable);
 
+    List<ObjectEntity> findAllByTypeAndAlias(@Param("type") String type, @Param("alias") String alias, Pageable pageable);
+    List<ObjectEntity> findAllByTypeAndAliasAndActiveIsTrue(@Param("type") String type, @Param("alias") String alias, Pageable pageable);
+
 }

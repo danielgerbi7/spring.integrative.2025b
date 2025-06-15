@@ -11,6 +11,9 @@ public class NurseReport {
         this.vitals = vitals;
     }
 
+    public NurseReport() {
+    }
+
     public String getDescription() {
         return description;
     }
