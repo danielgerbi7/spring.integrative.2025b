@@ -6,19 +6,22 @@ public class Vitals {
     private String temperature;
     private String oxygenSaturation;
 
-    public Vitals(String heartRate, String bloodPressure, String temperature, String oxygenSaturation) {
-        this.respiratoryRate = heartRate;
+    public Vitals() {
+    }
+
+    public Vitals(String respiratoryRate, String bloodPressure, String temperature, String oxygenSaturation) {
+        this.respiratoryRate = respiratoryRate;
         this.bloodPressure = bloodPressure;
         this.temperature = temperature;
         this.oxygenSaturation = oxygenSaturation;
     }
 
-    public String getHeartRate() {
+    public String getRespiratoryRate() {
         return respiratoryRate;
     }
 
-    public void setHeartRate(String heartRate) {
-        this.respiratoryRate = heartRate;
+    public void setRespiratoryRate(String respiratoryRate) {
+        this.respiratoryRate = respiratoryRate;
     }
 
     public String getBloodPressure() {

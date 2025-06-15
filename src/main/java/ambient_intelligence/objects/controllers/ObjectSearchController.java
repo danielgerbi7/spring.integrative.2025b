@@ -54,5 +54,12 @@ public class ObjectSearchController {
         return service.searchByTypeAndStatus(type, status, size, page, userSystemID, userEmail).toArray(new ObjectBoundary[0]);
     }
 
+    @GetMapping(path = "/byTypeAlias/{type}/{alias}",
+            produces = {MediaType.APPLICATION_JSON_VALUE})
+    private ObjectBoundary[] getByTypeAndAlias(@PathVariable("type") String type , @PathVariable("alias") String alias, @RequestParam(name = "userSystemID") String userSystemID, @RequestParam(name = "userEmail") String userEmail, @RequestParam(name = "size", required = false, defaultValue = "15") int size, @RequestParam(name = "page", required = false, defaultValue = "0") int page) {
+        logger.info("*** getByTypeAndAlias " + type + ", " + alias + ", " + userSystemID + ", " + userEmail + ", " + size + ", " + page);
+        return service.searchByTypeAndAlias(type, alias, size, page, userSystemID, userEmail).toArray(new ObjectBoundary[0]);
+    }
+
 
 }

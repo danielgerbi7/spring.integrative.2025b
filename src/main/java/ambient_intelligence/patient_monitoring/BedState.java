@@ -1,19 +1,17 @@
 package ambient_intelligence.patient_monitoring;
 
-import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class BedState {
     SensorData sensorData;
-    Date timestamp;
-    private patientStatus status;
-    private SystemMode mode;
+    private PatientStatus status;
 
     public BedState() {
     }
 
     public BedState(SensorData sensorData) {
         this.sensorData = sensorData;
-        this.timestamp = new Date();
     }
 
     public SensorData getSensorData() {
@@ -22,31 +20,18 @@ public class BedState {
     public void setSensorData(SensorData sensorData) {
         this.sensorData = sensorData;
     }
-    public Date getTimestamp() {
-        return timestamp;
-    }
-    public void setTimestamp(Date timestamp) {
-        this.timestamp = timestamp;
-    }
 
-    public patientStatus getStatus() {
+    public PatientStatus getStatus() {
         return status;
     }
-    public void setStatus(patientStatus status) {
+    public void setStatus(PatientStatus status) {
         this.status = status;
     }
-    public SystemMode getMode() {
-        return mode;
-    }
-    public void setMode(SystemMode mode) {
-        this.mode = mode;
-    }
+
     public String toString() {
         return "BedState{" +
                 "Sensor Data=" + sensorData +
-                ", Times tamp=" + timestamp +
-                ", Status=" + status +
-                ", Mode=" + mode +
+                ", Status=" + status+
                 '}';
     }
 

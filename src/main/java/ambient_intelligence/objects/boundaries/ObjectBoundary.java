@@ -20,12 +20,21 @@ public class ObjectBoundary {
     public ObjectBoundary() {
     }
 
-    public ObjectBoundary(String alias, String type, String status, Boolean active, UserId userId) {
+    public ObjectBoundary(boolean active) {
+        this.active = active;
+    }
+
+    public ObjectBoundary(String alias, String type, String status, boolean active, UserId userId) {
         this.alias = alias;
         this.type = type;
         this.status = status;
         this.active = active;
         this.createdBy = new UserIdBoundary(userId);
+    }
+
+    public ObjectBoundary(String alias, String type, String status, boolean active, UserId userId, Map<String, Object> objectDetails) {
+        this(alias, type, status, active, userId);
+        this.objectDetails = objectDetails;
     }
 
     public ObjectId getId() {

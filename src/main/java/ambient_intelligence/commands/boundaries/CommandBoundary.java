@@ -3,7 +3,6 @@ package ambient_intelligence.commands.boundaries;
 import ambient_intelligence.commands.entities.CommandId;
 import ambient_intelligence.objects.boundaries.UserIdBoundary;
 
-
 import java.util.Date;
 import java.util.Map;
 
@@ -18,6 +17,12 @@ public class CommandBoundary {
     public CommandBoundary(){
     }
 
+    public CommandBoundary(String command, UserIdBoundary invokedBy, TargetObjectBoundary targetObject, Map<String, Object> commandAttributes) {
+        this.commandAttributes = commandAttributes;
+        this.invokedBy = invokedBy;
+        this.command = command;
+        this.targetObject = targetObject;
+    }
 
     public CommandId getId() {
         return id;
@@ -74,6 +79,7 @@ public class CommandBoundary {
                 "id=" + id +
                 ", command='" + command +
                 ", targetObject=" + targetObject +
+                ", invokedBy=" + invokedBy +
                 ", invocationTimestamp=" + invocationTimestamp +
                 ", commandAttributes=" + commandAttributes +
                 '}';
